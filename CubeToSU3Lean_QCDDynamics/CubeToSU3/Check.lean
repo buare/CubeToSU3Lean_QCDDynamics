@@ -73,6 +73,17 @@ Important reading rule: the surjectivity theorem below has
 #print axioms CubeToSU3.Dagua.K_injective
 #print axioms CubeToSU3.Dagua.parity_is_w1
 #print axioms CubeToSU3.Dagua.xor_layers
+#print axioms CubeToSU3.Dagua.compl_is_K
+#print axioms CubeToSU3.Dagua.K_is_compl
+#print axioms CubeToSU3.Dagua.compl_exactly_512
+
+-- ⟨P,X⟩ ≅ A₄ and ⟨P,X,T⟩ ≅ S₄ on the four body diagonals (CubeS4, Lean core only)
+#print axioms CubeToSU3.CubeS4.order_dist
+#print axioms CubeToSU3.CubeS4.GA_sub
+#print axioms CubeToSU3.CubeS4.act_injective
+#print axioms CubeToSU3.CubeS4.act_onto_S4
+#print axioms CubeToSU3.CubeS4.act_onto_A4
+#print axioms CubeToSU3.CubeS4.iso_summary
 
 -- Replacement test
 #print axioms CubeToSU3.Hexagon.hex_S_anticommutes

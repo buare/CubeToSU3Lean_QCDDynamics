@@ -2,7 +2,7 @@
 
 **一句話**：大卦的兩個數字是立方體上的兩個座標；羅盤的先天圓圖是兩層八叉樹的 Z 序（分區遍歷），不是一筆畫。
 
-**形式化**：`CubeToSU3/DaguaCube.lean`。只用 Lean 核心，不需要 Mathlib，可單獨編譯（約 1 分鐘）；已用 Lean 4.16.0（本 repo 的版本）與 4.19.0 編譯通過。47 條定理全部用 `decide` 證完（32768 種情形的線性檢查用 `decide +kernel`），只依賴 Lean 的標準公理 `propext` 與 `Quot.sound`，沒有 `sorry` 與 `native_decide`。各節對應的定理名見 §8。
+**形式化**：`CubeToSU3/DaguaCube.lean`。只用 Lean 核心，不需要 Mathlib，可單獨編譯（約 2 分鐘）；2026-12-17 版已用 Lean 4.16.0（本 repo 的版本）編譯通過（原先的 47 條另用 4.19.0 編過）。64 條定理全部用 `decide` 證完，或由 `decide` 得到的引理做幾行推理（32768 種情形的檢查用 `decide +kernel`），只依賴 Lean 的標準公理 `propext` 與 `Quot.sound`，沒有 `sorry` 與 `native_decide`。各節對應的定理名見 §8。
 
 > 本筆記原存於 claude.ai 專案「白話群論」。文中提到的 RULES_V2.md、QCD_GAP.md、SPDF_CUBE.md、WuxingBridge 在該專案裡，不在本 repo。§6 的腳本是同資料夾的 `dagua_v2_parity.py`。
 
@@ -17,7 +17,7 @@ N = 先天卦配洛書數：坤1 巽2 離3 兌4 艮6 坎7 震8 乾9（錯卦相�
 
 代數上，大卦是 F₂⁶ 的一次換座標（剪切）T(上, 下) = (上, 上⊕下)，T² = 不動。這是同構，不只是商：只取卦運時是對對角子群 Δ = {(a,a)} 取商，得到 8 類；加上卦數才是完整的 64 卦。
 
-**哪一半是唯一的、哪一半是選的**：卦運（對 Δ 的商）是唯一的。卦數這個「絕對座標」要挑一個和 Δ 互補的 3 維子空間；F₂⁶ 裡這樣的子空間有 2^(3×3) = 512 個（Python 窮舉 1395 個 3 維子空間驗證；Lean 證了「至少 512 個」）。「只變上卦」與「只變下卦」都是其中之一。大卦的卦數選了上卦，羅盤圓圖的分段選了下卦（§3），兩者都合法，只是選法不同。
+**哪一半是唯一的、哪一半是選的**：卦運（對 Δ 的商）是唯一的。卦數這個「絕對座標」要挑一個和 Δ 互補的 3 維子空間；F₂⁶ 裡這樣的子空間有 2^(3×3) = 512 個（Python 窮舉 1395 個 3 維子空間驗證；Lean 證了「恰好 512 個」，見 §8 的 `compl_exactly_512`）。「只變上卦」與「只變下卦」都是其中之一。大卦的卦數選了上卦，羅盤圓圖的分段選了下卦（§3），兩者都合法，只是選法不同。
 
 ## 2. 上下疊法下的幾何（上卦 = 大立方體 R，下卦 = 小立方體 r）
 
@@ -112,13 +112,14 @@ N = 先天卦配洛書數：坤1 巽2 離3 兌4 艮6 坎7 震8 乾9（錯卦相�
 | §1 公式與公開表 | `pub_complete`、`pub_matches`、`pure_is_yun1` |
 | §1 換座標 | `T_involution`、`fiber_param`、`diag_invariant` |
 | §1 補空間 | `upper_lower_in_family`、`mv_linear`、`K_meets_diag_trivially`、`elem_mem`、`elem_recover`、`decode_mv`、`mv_injective`、`K_injective`（至少 512 個） |
+| §1 補空間的上界 | `IsCompl`、`elem_comb`、`compl_is_K`、`memK_iff`、`K_is_compl`、`compl_exactly_512`（恰好 512 個），另有小引理 `xo_self`、`xo_zero_eq`、`diff_of_span`、`swap_mid`、`eq_of_diff`、`xo_four`、`span_aux`、`mv_zero`、`xo_back`、`IsCompl.zero`、`IsCompl.sel`、`IsCompl.pxo` |
 | §2 幾何 | `box_axes`、`octant_is_upper`、`lambda2_distinct`、`lambda1_27`、`yun9_center` |
 | §3 圓圖 | `circ_ends`、`circ_opposite`、`circ_sectors`、`circ_each_once`、`circ_steps` |
 | §4 洛書編號 | `N_closed`、`he_shi`、`he_shengcheng`、`he_wu`、`he_klein`、`yuan_parity`、`yuan_parity_hex`、`N_not_symmetric`、`shells`、`parents`、`one_flip_adjacent`、`same_yun_even` |
 | §6 粒子字典 | `parity_is_w1`、`yuan_charge_sign`、`mass_pair_crosses`、`outer_flip_charge`、`inner_flip_charge`、`transversal` |
 | §7 XOR 與共軛 | `xor_involution`、`xor_conj_trivial`、`xor_layers`、`conj_by_swap`、`zong_not_xor` |
 
-「互補子空間恰好 512 個」的上界是標準線性代數，沒有形式化。
+**上界（2026-12-17 補上）**：`IsCompl S` 把「S 和 Δ 互補」寫成三個條件：對 XOR 封閉、S ∩ Δ = {0}、S + Δ = 全部（維數 3 不另外假設）。`compl_is_K` 證明每個這樣的 S 都等於某個 K_φ：取差卦為 1、2、4 的三個元素讀出 φ 的三行，其餘五個由封閉性拼出（`elem_comb`）；反過來 S 的任一元素和同差卦的 K_φ 元素相差一個 Δ 的元素，只能是 0。`K_is_compl` 證明每個 K_φ 都互補。`compl_exactly_512` 把三件事合起來：φ ↦ K_φ 是 512 個 3×3 矩陣和互補子空間之間的一一對應。只依賴 `propext`。
 
 ## 9. 張力
 

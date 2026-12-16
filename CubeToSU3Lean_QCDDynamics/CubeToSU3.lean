@@ -23,6 +23,7 @@ import CubeToSU3.CG.BCJ
 import CubeToSU3.CG.SpringRing
 import CubeToSU3.CG.HuckelRing
 import CubeToSU3.DaguaCube
+import CubeToSU3.CubeS4
 /-!
 # CubeToSU3 complete import root
 

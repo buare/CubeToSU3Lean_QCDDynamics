@@ -17,11 +17,11 @@
 5. 疊卦立方體：λ = 2 的長方盒、λ = 1 退化成 27 點
 6. 羅盤先天圓圖：對面是錯卦、分段、相鄰差爻的分佈
 7. 第二版粒子字典：六爻奇偶 = 弱1、質量配對必跨元、兩張座標圖互相橫截
-8. 卦數的選法：和對角子群互補的子空間至少 512 個（上卦、下卦都在其中）
+8. 卦數的選法：和對角子群互補的子空間恰好 512 個（上卦、下卦都在其中）
 9. XOR 與共軛：只有 XOR 乾把 3 與 3̄ 整層互換；群論共軛要靠爻位交換；綜卦不是 XOR
 
 對應的筆記：notes/LUOPAN_DAGUA.md（claude.ai 專案「白話群論」裡是 claude/LUOPAN_DAGUA.md）。
-已用 Lean 4.16.0（本 repo 的版本）與 4.19.0 編譯通過。本檔只處理編號與排列的結構，不涉及吉凶。
+2026-12-17 版已用 Lean 4.16.0（本 repo 的版本）編譯通過，只依賴 `propext`（原先的 47 條另用 4.19.0 編過）。本檔只處理編號與排列的結構，不涉及吉凶。
 -/
 
 set_option maxRecDepth 20000
@@ -289,8 +289,8 @@ theorem transversal : ∀ r v v' : Fin 8,
 
 對角子群 Δ = {(a, a)}。任取線性映射 φ : F₂³ → F₂³（3×3 的 0/1 矩陣，共 512 個），
 K_φ = {(x ⊕ φx, φx)} 是和 Δ 互補的子空間。φ = 0 是「上卦方向」，φ = 恆等 是「下卦方向」。
-這裡證明這 512 個兩兩不同（下界）；「互補子空間恰好 512 個」是標準線性代數，
-另以 Python 窮舉 F₂⁶ 的 1395 個三維子空間核對過。 -/
+這裡先證明這 512 個兩兩不同（下界），再在 8b 證明每個互補子空間都是某個 K_φ（上界），
+合起來是 `compl_exactly_512`。Python 窮舉 F₂⁶ 的 1395 個三維子空間得到同樣的 512。 -/
 
 def mbit (m : Fin 512) (k : Nat) : Nat := m.val / 2 ^ k % 2
 
@@ -340,7 +340,7 @@ theorem mv_injective (m m' : Fin 512) (h : ∀ x, mv m x = mv m' x) : m = m' := 
   apply Fin.ext
   rw [← decode_mv m, ← decode_mv m', h 1, h 2, h 4]
 
-/-- 不同的 φ 給出不同的子空間 K_φ：至少有 512 個互補子空間 -/
+/-- 不同的 φ 給出不同的子空間 K_φ：至少有 512 個互補子空間（下界） -/
 theorem K_injective (m m' : Fin 512) (h : ∀ a b : Fin 8, memK m a b ↔ memK m' a b) : m = m' := by
   apply mv_injective
   intro x
@@ -348,6 +348,136 @@ theorem K_injective (m m' : Fin 512) (h : ∀ a b : Fin 8, memK m a b ↔ memK m
   unfold memK at h1
   rw [elem_recover m x] at h1
   exact (congrArg Prod.snd h1).symm
+
+/-! ### 8b. 上界：每個互補子空間都是某個 K_φ
+
+「子空間 S 和 Δ 互補」寫成三個條件：對 XOR 封閉、和 Δ 只交於 0、S + Δ = 全部。
+（維數 3 不必另外假設，由這三個條件推得。）
+證明：每個差卦 x = a ⊕ b 在 S 裡恰好對應一個元素；取 x = 1、2、4 的三個元素
+讀出 φ 的三行，再用封閉性把其餘五個 x 拼出來。 -/
+
+/-- 和對角子群 Δ 互補的子空間 -/
+structure IsCompl (S : Fin 8 → Fin 8 → Prop) : Prop where
+  /-- 對 XOR 封閉 -/
+  add  : ∀ a b c d : Fin 8, S a b → S c d → S (xo a c) (xo b d)
+  /-- S ∩ Δ = {0} -/
+  diag : ∀ a : Fin 8, S a a → a = 0
+  /-- S + Δ = F₂⁶：每個 (a, b) 都是 S 的元素加上某個 (e, e) -/
+  span : ∀ a b : Fin 8, ∃ c d e : Fin 8, S c d ∧ a = xo c e ∧ b = xo d e
+
+/-- 兩個 (上, 下) 逐分量 XOR -/
+def pxo (p q : Fin 8 × Fin 8) : Fin 8 × Fin 8 := (xo p.1 q.1, xo p.2 q.2)
+
+/-- 第 k 位是 1 才取 p，否則取 (0, 0) -/
+def sel (k : Nat) (p : Fin 8 × Fin 8) : Fin 8 × Fin 8 := if k = 1 then p else (0, 0)
+
+/-- 由三個基底的像組出矩陣（取 mod 512 讓它落在 Fin 512） -/
+def mOf (d1 d2 d4 : Fin 8) : Fin 512 := ⟨decode d1 d2 d4 % 512, Nat.mod_lt _ (by decide)⟩
+
+set_option maxHeartbeats 0 in
+/-- K_φ 的每個元素都是三個基底元素 (i ⊕ dᵢ, dᵢ)（i = 1, 2, 4）的 XOR 組合，係數是 x 的三個位元 -/
+theorem elem_comb : ∀ d1 d2 d4 x : Fin 8,
+    elem (mOf d1 d2 d4) x =
+      pxo (pxo (sel (bit x 0) (xo 1 d1, d1)) (sel (bit x 1) (xo 2 d2, d2)))
+        (sel (bit x 2) (xo 4 d4, d4)) := by
+  decide +kernel
+
+/-- 小引理：XOR 的幾個恆等式 -/
+theorem xo_self : ∀ a : Fin 8, xo a a = 0 := by decide
+theorem xo_zero_eq : ∀ a c : Fin 8, xo a c = 0 → a = c := by decide
+theorem diff_of_span : ∀ x c d e : Fin 8, x = xo c e → (0 : Fin 8) = xo d e → xo c d = x := by
+  decide
+theorem swap_mid : ∀ a b c d : Fin 8, xo a b = xo c d → xo a c = xo b d := by decide
+theorem eq_of_diff : ∀ x c d : Fin 8, xo c d = x → c = xo x d := by decide
+
+/-- S 含 (0, 0) -/
+theorem IsCompl.zero {S : Fin 8 → Fin 8 → Prop} (hS : IsCompl S) : S 0 0 := by
+  obtain ⟨c, d, _, hcd, _, _⟩ := hS.span 0 0
+  have h := hS.add c d c d hcd hcd
+  rwa [xo_self, xo_self] at h
+
+/-- S 對 sel 封閉 -/
+theorem IsCompl.sel {S : Fin 8 → Fin 8 → Prop} (hS : IsCompl S) (k : Nat) (p : Fin 8 × Fin 8)
+    (hp : S p.1 p.2) : S (Dagua.sel k p).1 (Dagua.sel k p).2 := by
+  unfold Dagua.sel
+  split
+  · exact hp
+  · exact hS.zero
+
+/-- S 對 pxo 封閉 -/
+theorem IsCompl.pxo {S : Fin 8 → Fin 8 → Prop} (hS : IsCompl S) (p q : Fin 8 × Fin 8)
+    (hp : S p.1 p.2) (hq : S q.1 q.2) : S (Dagua.pxo p q).1 (Dagua.pxo p q).2 :=
+  hS.add _ _ _ _ hp hq
+
+/-- 上界：每個和 Δ 互補的子空間都等於某個 K_φ -/
+theorem compl_is_K (S : Fin 8 → Fin 8 → Prop) (hS : IsCompl S) :
+    ∃ m : Fin 512, ∀ a b : Fin 8, S a b ↔ memK m a b := by
+  -- 取差卦為 1、2、4 的三個元素
+  obtain ⟨c1, d1, e1, h1, ha1, hb1⟩ := hS.span 1 0
+  obtain ⟨c2, d2, e2, h2, ha2, hb2⟩ := hS.span 2 0
+  obtain ⟨c4, d4, e4, h4, ha4, hb4⟩ := hS.span 4 0
+  have hc1 : c1 = xo 1 d1 := eq_of_diff _ _ _ (diff_of_span _ _ _ _ ha1 hb1)
+  have hc2 : c2 = xo 2 d2 := eq_of_diff _ _ _ (diff_of_span _ _ _ _ ha2 hb2)
+  have hc4 : c4 = xo 4 d4 := eq_of_diff _ _ _ (diff_of_span _ _ _ _ ha4 hb4)
+  subst hc1 hc2 hc4
+  refine ⟨mOf d1 d2 d4, ?_⟩
+  -- K_φ ⊆ S：elem 是基底元素的 XOR 組合
+  have hK : ∀ x : Fin 8, S (elem (mOf d1 d2 d4) x).1 (elem (mOf d1 d2 d4) x).2 := by
+    intro x
+    rw [elem_comb]
+    exact hS.pxo _ _ (hS.pxo _ _ (hS.sel _ _ h1) (hS.sel _ _ h2)) (hS.sel _ _ h4)
+  intro a b
+  constructor
+  · -- S ⊆ K_φ：(a, b) 和 elem (a ⊕ b) 的差落在 Δ，只能是 0
+    intro hab
+    let p := elem (mOf d1 d2 d4) (xo a b)
+    have hp : S p.1 p.2 := hK (xo a b)
+    have hdiff : xo a p.1 = xo b p.2 :=
+      swap_mid _ _ _ _ (elem_recover (mOf d1 d2 d4) (xo a b)).symm
+    have hsum := hS.add _ _ _ _ hab hp
+    rw [← hdiff] at hsum
+    have h0 : xo a p.1 = 0 := hS.diag _ hsum
+    have hA : a = p.1 := xo_zero_eq _ _ h0
+    have hB : b = p.2 := xo_zero_eq _ _ (hdiff ▸ h0)
+    show elem (mOf d1 d2 d4) (xo a b) = (a, b)
+    exact Prod.ext hA.symm hB.symm
+  · intro hm
+    have := hK (xo a b)
+    unfold memK at hm
+    rw [hm] at this
+    exact this
+
+/-- 反過來，每個 K_φ 都和 Δ 互補 -/
+theorem memK_iff : ∀ m : Fin 512, ∀ a b : Fin 8, memK m a b ↔ mv m (xo a b) = b := by
+  decide +kernel
+
+theorem xo_four : ∀ a b c d : Fin 8, xo (xo a c) (xo b d) = xo (xo a b) (xo c d) := by decide
+theorem span_aux : ∀ a b c d : Fin 8, xo c d = xo a b → b = xo d (xo a c) := by decide
+
+theorem mv_zero : ∀ m : Fin 512, mv m 0 = 0 := by decide
+theorem xo_back : ∀ a c : Fin 8, a = xo c (xo a c) := by decide
+
+theorem K_is_compl (m : Fin 512) : IsCompl (memK m) where
+  add a b c d h1 h2 := by
+    rw [memK_iff] at h1 h2 ⊢
+    rw [xo_four, mv_linear, h1, h2]
+  diag a h := by
+    rw [memK_iff, xo_self, mv_zero] at h
+    exact h.symm
+  span a b :=
+    ⟨(elem m (xo a b)).1, (elem m (xo a b)).2, xo a (elem m (xo a b)).1,
+      elem_mem m (xo a b), xo_back _ _, span_aux _ _ _ _ (elem_recover m (xo a b))⟩
+
+/-- 恰好 512 個：φ ↦ K_φ 是 512 個矩陣和「與 Δ 互補的子空間」之間的一一對應。
+    每個 K_φ 都互補；每個互補子空間都是某個 K_φ；而且那個 φ 唯一。 -/
+theorem compl_exactly_512 :
+    (∀ m : Fin 512, IsCompl (memK m)) ∧
+    (∀ S : Fin 8 → Fin 8 → Prop, IsCompl S →
+      ∃ m : Fin 512, (∀ a b : Fin 8, S a b ↔ memK m a b) ∧
+        ∀ m' : Fin 512, (∀ a b : Fin 8, S a b ↔ memK m' a b) → m' = m) := by
+  refine ⟨K_is_compl, fun S hS => ?_⟩
+  obtain ⟨m, hm⟩ := compl_is_K S hS
+  refine ⟨m, hm, fun m' hm' => K_injective m' m (fun a b => (hm' a b).symm.trans (hm a b))⟩
 
 /-! ## 9. XOR 與共軛 -/
 
