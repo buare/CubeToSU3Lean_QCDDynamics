@@ -58,6 +58,7 @@ import CubeToSU3.JingFang
 import CubeToSU3.Weights
 import CubeToSU3.DaguaCube
 import CubeToSU3.CubeS4
+import CubeToSU3.WeylS4
 
 /-!
 # CubeToSU3 complete import root

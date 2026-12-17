@@ -175,6 +175,7 @@ Modules added or extended since the first release (the table in
 | `RGBridge.lean` | from the eight `Core` matrices to the one-loop running law: `C_A / T_F = 6`, `C_A / C_F = 9/4`, `3 β₀ = 33 − 2 n_f`, and linearity of `1/y` in the flow variable |
 | `DaguaCube.lean` | 玄空大卦 and the 先天 circle as finite-geometry theorems on `(Z/2)³ × (Z/2)³`, Lean core only |
 | `CubeS4.lean` | `⟨P, X⟩ ≅ A₄` and `⟨P, X, T⟩ ≅ S₄` as explicit isomorphisms on the four body diagonals, Lean core only |
+| `WeylS4.lean` | The 24-element image of `WeylReal` ≅ `⟨P, X, T⟩` of `CubeS4` ≅ S₄: explicit group isomorphisms, via the action on the four body diagonals |
 | `CheckAll.lean` | `#print axioms` for every theorem of the newer modules; run with `lake env lean CheckAll.lean` |
 
 `CubeToSU3.lean` imports every shipped module except `CubeToSU3.Check` (it

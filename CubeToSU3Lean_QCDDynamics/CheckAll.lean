@@ -10,7 +10,9 @@ Run from the project root after `lake build`:
 Each line prints the axioms a headline theorem depends on.  Expected:
 mathematical theorems depend on at most `propext`, `Classical.choice`,
 `Quot.sound` (the integer CG layer on at most `propext`, `Quot.sound`);
-only `physical_ledger` depends on the eleven declared physical inputs.
+only `physical_ledger` depends on declared physical inputs, namely the eight
+`axiom`s of `PhysicsInputs`.  The three dictionary `axiom`s of `AnomalyLedger`
+(eleven declared inputs in total) must not appear in any line.
 No line should mention `sorryAx`.
 -/
 
@@ -202,6 +204,38 @@ No line should mention `sorryAx`.
 #print axioms CubeToSU3.CubeS4.act_onto_S4
 #print axioms CubeToSU3.CubeS4.act_onto_A4
 #print axioms CubeToSU3.CubeS4.iso_summary
+
+-- WeylS4 (added): the 24-element image of WeylReal, the CubeS4 group ⟨P, X, T⟩
+-- and S₄ are one group
+#print axioms CubeToSU3.WeylS4.vAct_mul
+#print axioms CubeToSU3.WeylS4.vAct_trivial_iff
+#print axioms CubeToSU3.WeylS4.vtxList_mul
+#print axioms CubeToSU3.WeylS4.vtxList_injective
+#print axioms CubeToSU3.WeylS4.dAct_mul
+#print axioms CubeToSU3.WeylS4.cubeDiag
+#print axioms CubeToSU3.WeylS4.act_vtxList
+#print axioms CubeToSU3.WeylS4.dAct_trivial_iff
+#print axioms CubeToSU3.WeylS4.cubeDiag_eq_one_iff
+#print axioms CubeToSU3.WeylS4.cubeDiag_surjective
+#print axioms CubeToSU3.WeylS4.cubeSym_quot_mulEquiv_S4
+#print axioms CubeToSU3.WeylS4.weylAction_eq_one_iff
+#print axioms CubeToSU3.WeylS4.ker_cubeDiag_eq_ker_weylAction
+#print axioms CubeToSU3.WeylS4.centralNeg_not_mem
+#print axioms CubeToSU3.WeylS4.vtxList_cP
+#print axioms CubeToSU3.WeylS4.vtxList_cX
+#print axioms CubeToSU3.WeylS4.vtxList_cT
+#print axioms CubeToSU3.WeylS4.mem_cubePXT_iff_mem_G24
+#print axioms CubeToSU3.WeylS4.vtxList_wordC
+#print axioms CubeToSU3.WeylS4.G24_has_words
+#print axioms CubeToSU3.WeylS4.closure_PXT_eq_cubePXT
+#print axioms CubeToSU3.WeylS4.restrict_bijective
+#print axioms CubeToSU3.WeylS4.cubePXT_mulEquiv_weylImage
+#print axioms CubeToSU3.WeylS4.cubePXT_mulEquiv_S4
+#print axioms CubeToSU3.WeylS4.weylImage_mulEquiv_S4
+#print axioms CubeToSU3.WeylS4.cubePXT_mulEquiv_S4_apply
+#print axioms CubeToSU3.WeylS4.weylImage_card
+#print axioms CubeToSU3.WeylS4.cubePXT_card
+#print axioms CubeToSU3.WeylS4.weyl_cube_S4_summary
 
 -- AnomalyLedger (added): every theorem; the three dictionary axioms must not appear
 #print axioms CubeToSU3.Anomaly.xQ_spectrum_unique
