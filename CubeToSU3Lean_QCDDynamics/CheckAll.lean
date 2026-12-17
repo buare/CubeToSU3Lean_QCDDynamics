@@ -202,3 +202,10 @@ No line should mention `sorryAx`.
 #print axioms CubeToSU3.CubeS4.act_onto_S4
 #print axioms CubeToSU3.CubeS4.act_onto_A4
 #print axioms CubeToSU3.CubeS4.iso_summary
+
+-- AnomalyLedger (added): every theorem; the three dictionary axioms must not appear
+#print axioms CubeToSU3.Anomaly.xQ_spectrum_unique
+#print axioms CubeToSU3.Anomaly.family_split_unique
+#print axioms CubeToSU3.Anomaly.anomalies_all_vanish
+#print axioms CubeToSU3.Anomaly.colour_vector_like
+#print axioms CubeToSU3.Anomaly.xCubed_by_family
