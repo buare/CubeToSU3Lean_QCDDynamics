@@ -14,6 +14,10 @@ and a lattice gauge structure.
 李代數 su(3)、李群 SU(3)、其表示論與格點規範結構。所有數學與物理結果皆為已知，
 貢獻在於組織方式與形式化驗證。
 
+**Proof outline / 證明綱領**: a guided reading of the whole proof in four parts (opening, development, turn, conclusion; 起承轉合), with a module dependency graph, the main theorems of every module, and the axiom audit, checked against commit 037cfbe.
+- [English](docs/PROOF_OUTLINE.en.md)
+- [繁體中文](docs/PROOF_OUTLINE.zh-TW.md)
+
 ---
 
 ## The bridge: vertices are fermion states

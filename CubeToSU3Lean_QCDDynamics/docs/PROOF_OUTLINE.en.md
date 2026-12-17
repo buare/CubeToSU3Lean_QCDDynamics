@@ -1,0 +1,336 @@
+# CubeToSU3Lean_QCDDynamics Proof Outline: Opening, Development, Turn, Conclusion
+
+> [繁體中文版](PROOF_OUTLINE.zh-TW.md) · English version
+>
+> This outline is checked against commit 037cfbe. Every theorem name and file name in it was looked up in the source. This English version is a faithful translation of the Chinese one; theorem names, file names and commit references are identical in both.
+>
+> The four-part structure follows the classical Chinese pattern 起承轉合 (qǐ chéng zhuǎn hé): opening, development, turn, conclusion.
+
+## Overview
+
+This repo uses Lean 4 to machine-check a known chain of mathematics, and it can be read in four parts. It opens with one 3×3 integer matrix D = P − P². It develops by carrying D all the way up to the Lie algebra su(3) and the Lie group SU(3). It turns in three places: exponentiating D returns the cube rotation P, the cube's six vertices are exactly the roots of A₂, and the cube's symmetry is exactly S₄. It concludes with an SU(3) lattice gauge field on the cube, plus a ledger of 8 physical axioms. It does not claim to derive new physics; the README itself says the contribution is "the organization" plus "machine verification".
+
+- **Subject**: `main` of this repo, commit 037cfbe (adds `WeylS4.lean` and corrects the axiom note at the top of `CheckAll.lean`).
+- **Size**: 64 .lean files under `CubeToSU3/` (including the 11 files in the `CG/` subfolder and the audit file `Check.lean`). The root file `CubeToSU3.lean` imports every module except `Check`; the diagnostic files `ProbeExp*.lean` in the root folder are not among them.
+- **Toolchain**: Lean v4.16.0, Mathlib v4.16.0.
+- **Audit files**: `CheckAll.lean` has 200 `#print axioms` lines (037cfbe adds 29 for `WeylS4`), `CubeToSU3/Check.lean` has another 120, and `CheckCG.lean` has 8.
+- **Build status**: the project reports that `lake build` passes and that the audit output contains no `sorryAx` (see [`VERIFICATION.md`](../VERIFICATION.md)). This outline was written from the source code; it was not rebuilt while writing.
+
+The first thing a reader should know: **the main line to SU(3) does not import `Cube.lean`**. The main line uses only D, "a cycle on three points". The cube is "matched" to the main line through two files, `QianKunAxis` and `RootMatch` (the six vertices are exactly the six roots of A₂); it is not a premise of the main line.
+
+## Opening (起): a cycle on three points
+
+The question is this: starting from a single 3×3 integer matrix as a seed, can one build su(3), SU(3) and a lattice gauge field step by step, with every step checked by Lean? The seed is D = P − P².
+
+P is the permutation matrix that sends coordinates (x, y, z) to (y, z, x), that is, a cycle on three points; three turns bring it back (`P_cubed`: P³ = I). D is "turn forward once" minus "turn forward twice" (`D_eq_P_sub_P_sq`). This difference has two good properties, both computed over the integers in `Core`:
+
+- **D is the cross product with the (1, 1, 1) axis**: `D_is_cross` proves that D acting on a vector v is (1, 1, 1) × v. This axis is the cube's 乾坤 (Qian–Kun) diagonal.
+- **The square of D is clean**: `D_squared` proves D² = −3I + J (J is the all-ones matrix), so on the plane perpendicular to the axis D acts like a 90° rotation scaled by √3.
+
+The same layer has integer commutators such as the root chain [E₀₁, E₁₂] = E₀₂ (`E01_E12` and two others). `Core` uses only the Lean core and runs entirely by `decide`; the whole proof starts from these few lines of integer equations. The cube itself (the eight vertices {0, 1}³, i.e. the eight trigrams) is in `Cube`, but the main line to SU(3) does not import it.
+
+## Development (承): building su(3) and SU(3) from D
+
+The work of this part is to carry the same integer D upward unchanged, proving at each change of number system that "what was carried over is still the original". There are no new ideas here, only one layer of foundation after another.
+
+1. **Integers to Gaussian integers** (`CompactSU3`). `Dg_eq_image_of_core_D` proves that the D in the Gaussian-integer lattice is exactly the image of the D in `Core`.
+2. **To the reals, giving su(3)** (`CompactSU3Real`). `coeffLinearMap_injective` and `coeffLinearMap_surjective` together say that eight real coordinates correspond one-to-one with "3×3 anti-Hermitian, traceless complex matrices". `bracketR_mem` proves the commutator stays inside, so this is a Lie algebra. `integer_adD_scalar_extension` guarantees that ad D at the integer layer and at the real layer are the same operation.
+3. **Exponentiate, giving SU(3)** (`SU3Group` → `SU3Global`). `exp_mem_SU3` proves that exponentiating an element of su(3) lands in SU(3).
+4. **Conversely, every element of SU(3) is reached** (`SU3Surjectivity` → `SU3SpectralStage1`…`5`). `SU3Surjectivity` first proves exp is surjective under the assumption that "unitary matrices can be diagonalized"; the five Stage files prove this three-dimensional unitary spectral theorem themselves via the Cayley transform (`unitarySpectralTheorem3`), so `expSU3_surjective` becomes an unconditional theorem.
+5. **Carry the cube's symmetries onto su(3)** (`Weyl` → `WeylReal`). The cube's 48 signed permutations act by conjugation on the Gaussian-integer lattice of su(3); `cubeActR_bracket` proves this preserves the bracket, and `cube_48_kernel_2_image_24` proves the kernel is exactly ±I and the image has exactly 24 elements. Which group these 24 form is answered in the "turn".
+
+Up to this point, su(3) and SU(3) are built from textbook definitions, and the cube is just a set of symmetries acting on them.
+
+## Turn (轉): the cube was inside su(3) all along
+
+There are three turns. Each proves that "the cube" and "su(3)", two things that started out separate, are the same thing.
+
+### Turn one: exponentiating D returns the cube rotation P
+
+D was made from P, and `LinkFromD` → `ExpStage1` → `ExpStage2` proves that it also returns to P: `exp_theta_DmatM` proves exp(θD) = P with θ = 2π/(3√3). This matches the two properties of the "opening": D is a 90° rotation about the Qian–Kun axis scaled by √3, so taking θ times it and exponentiating is exactly a 120° turn about the same axis. So the cube's symmetry P is generated by an element of su(3), and the link variables on the lattice can be given directly by D.
+
+### Turn two: the cube's six vertices are the six roots of A₂
+
+- **Projection** (`QianKunAxis`): looking down the Qian–Kun diagonal, 乾 (Qian) and 坤 (Kun) fall to the origin (`proj_qian`, `proj_kun`), the other six trigrams sit equidistant in a regular hexagon (`hex_equidistant`), and P is the 120° turn about this axis (`rotP_order_three`).
+- **Matching the roots** (`RootMatch`): `adjoint_eigenvalue_is_root` proves that these six vertices are exactly the eigenvalues of the corresponding generators in the adjoint representation, that is, the root system A₂ of SU(3).
+- **Matching the weights** (`Weights`): `tensor_cube_decomposition` proves that the weights of 3 ⊗ 3 ⊗ 3 split as 10 + 8 + 8 + 1, and `octet_roots_eq_cube_roots` proves that the roots of the octet are the cube's roots.
+
+### Turn three: the cube's symmetry group is S₄
+
+Step 5 of the "development" left a 24-element group. A separate file, `CubeS4`, proved ⟨P, X, T⟩ ≅ S₄ on the four body diagonals (X = diag(1, −1, −1), T swaps the last two coordinates). `WeylS4`, new in 037cfbe, joins these two facts into one:
+
+1. **Cube symmetry → S₄**: `cubeDiag` is the action of the 48-element cube group on the four body diagonals. `cubeDiag_surjective` proves it hits all 24 permutations, and `cubeDiag_eq_one_iff` proves only ±I is sent to the identity, so `cubeSym_quot_mulEquiv_S4` gives the 48-element group modulo ±I ≅ S₄.
+2. **Same kernel as the action on su(3)**: `ker_cubeDiag_eq_ker_weylAction` proves that the diagonal action and the action on su(3) both kill exactly ±I.
+3. **Picking out ⟨P, X, T⟩**: `cubePXT` is the 24 symmetries with an even number of sign flips. `centralNeg_not_mem` proves −I is not among them, `closure_PXT_eq_cubePXT` proves it is exactly the subgroup generated by P, X, T, and `mem_cubePXT_iff_mem_G24` and `act_vtxList` prove that its action on vertices and diagonals agrees word for word with the tables in `CubeS4`.
+4. **The three 24-element groups are one**: `cubePXT_mulEquiv_weylImage` gives ⟨P, X, T⟩ ≅ the 24-element image on su(3), `cubePXT_mulEquiv_S4` gives ⟨P, X, T⟩ ≅ S₄, and together `weylImage_mulEquiv_S4` says the image on su(3) is S₄; `weylImage_card` checks again that the count is 24, and `weyl_cube_S4_summary` gathers all of the above into one statement.
+
+These are all explicitly written group isomorphisms and rely on no assumptions beyond the standard axioms. After the three turns, the cube is no longer an analogy off to the side: its rotation is generated by su(3), its vertices are the roots of su(3), and its symmetry group, acting on su(3), is exactly S₄.
+
+## Conclusion (合): gathered into an SU(3) gauge field on the cube
+
+The conclusion is: the cube can serve as a lattice carrying an SU(3) gauge field, and there is a field, built from the cube's own symmetries, that no change of gauge can remove. Up to this step everything is a mathematical theorem; physics appears only at the end, in the form of a ledger.
+
+### Gathered into a gauge field
+
+- **Continuous gauge fields** (`GaugeTheory`, `QCDKinematics` → `QCDDynamics` → `GaugeGlobal` → `GaugeLocal`): `Ad_bracketR` proves the adjoint action preserves the bracket, `fieldStrength_gauge_covariant` proves the field strength is covariant under constant gauge transformations, and `mc_antiHermitian` proves the Maurer–Cartan form of a local gauge transformation is anti-Hermitian.
+- **The cube as a lattice** (`LatticeGauge` → `LatticeNonFlat` → `WilsonAction`): `plaquette_gaugeAct` proves the plaquette holonomy is conjugated under gauge transformations, `trace_plaquette_gaugeAct` proves its trace is invariant, and `pureGauge_isFlat` proves a pure-gauge connection is flat everywhere.
+- **A nontrivial field**: `cubeConn_not_flat` and `cubeConn_not_pureGauge` build a connection on the cube from P and S = diag(1, −1, −1) and prove it is not flat in any gauge; `cubeConn_wilsonAction` computes its Wilson action to be 32. Together with exp(θD) = P from "turn one", the link variables of this field are generated by D.
+- **Extensions toward physics** (`RGBridge`, `CG/*`, `DimensionlessComparison`): from the eight matrices of `Core` they compute C_A/T_F = 6, C_A/C_F = 9/4, 3β₀ = 33 − 2n_f. The one-loop coefficients 11/3 and 4/3 are used as inputs; the files themselves say they are not cube theorems.
+
+### Which physical axioms are used
+
+Every mathematical theorem depends only on Lean's three standard axioms `propext`, `Classical.choice`, `Quot.sound`, with no `sorry`. The project declares 11 `axiom`s:
+
+- **The 8 in `PhysicsInputs`**: `pi_holonomy`, `flavor_dictionary`, `born_rule`, `p_wave_phase_space`, `chirality`, `color_factor`, `weak_direction`, `discretization`. Only the ledger theorem `physical_ledger` uses them, and it only joins them with "and"; their types are all opaque `Prop`s, from which no mathematical content can be derived.
+- **The 3 in `AnomalyLedger`**: `family_dictionary`, `chirality_dictionary`, `center_phase_dictionary`; no theorem uses them.
+
+The 200 `#print axioms` lines of `CheckAll.lean` are the machine check of this claim; the line-by-line detail is in Appendix C.
+
+### The boundary of the claims
+
+The README's "Exact claim boundary" sorts the claims into three kinds:
+
+1. **11 machine-verified items**: carrying D into su(3), unconditional surjectivity of exp, the six vertices being the roots of A₂, gauge covariance, the non-flat connection on the cube and its Wilson action of 32, and so on, listed item by item in Appendix C.
+2. **8 conditional or not-yet-formalized items**: listed in the next section.
+3. **Physical dictionary only, not theorems**: the cube's eight vertices = eight gluons, this SU(3) = the physical colour group, chirality and particle assignments, measured couplings and masses (for each, the provable mathematical core and the part that only experiment can test are set side by side in two columns in Appendix C). Every dimensionful number needs an external scale; for example g_s(M_Z) ≈ 1.2177 is a calibration value substituted in.
+
+So the proof concludes with "a machine-verified mathematical structure, plus a written-out physical dictionary"; it does not claim to derive new physics from the cube.
+
+## Unfinished and open parts
+
+The largest gap is at the continuum field-theory end: local gauge covariance, deriving the Yang–Mills equations from an action, and quantization are not yet there. At the mathematical-skeleton end, only a few "connect to Mathlib" jobs remain.
+
+### Conditional or not-yet-formalized items listed in the README
+
+1. ℚ³ = ker D ⊕ im D (dimensions 1 + 2): `Core` proves only the integer version of the kernel, image and intersection, not the rational direct sum.
+2. The hand-built group of signed permutations is not connected to the A₂ root system in Mathlib's sense; `RootMatch` proves the six vertices are the six roots, but does not use Mathlib's root-system API.
+3. Tracelessness of the Maurer–Cartan form of a local gauge transformation: it needs Jacobi's formula, and Mathlib v4.16.0 has no derivative of the determinant, so it is currently carried as a hypothesis.
+4. Local (point-dependent) gauge covariance of the field strength: the homogeneous part is in `GaugeGlobal`; what remains is the cancellation of the inhomogeneous remainder against the Maurer–Cartan term.
+5. A smooth-manifold `LieGroup` instance for SU(3).
+6. The flavour-alignment theorem connecting [P₁, H_u] = [P₁, H_d] = 0 to a block CKM matrix.
+7. Experimental sources and error modelling for each CKM bound.
+8. The action functional and the variational derivation: the Yang–Mills equations are currently written down as a "residual", not derived from an action integrated over spacetime.
+
+### What is still missing at the QCD end (the README's QCD scope)
+
+Principal bundles, the Minkowski metric, the Clifford relations of the γ matrices (`DiracEquation` currently accepts any four matrices; `Clifford` gives only one Euclidean example), the variational derivation, Grassmann fields, gauge fixing and ghosts, quantization, renormalization, confinement, the hadron spectrum. The README explains why the continuum end stops here: spacetime is taken as `Fin 4 → ℝ`, which is contractible, so every principal bundle on it is trivial, and Mathlib has no principal bundles or characteristic classes; so the project goes to the lattice instead, where "nontrivial" is a decidable finite statement.
+
+### Gaps seen when reading the source
+
+- **The two S₄ results are now joined (037cfbe)**: previously `WeylReal` only proved that the image on su(3) has 24 elements, and `CubeS4` separately proved ⟨P, X, T⟩ ≅ S₄, with neither importing the other. The new `WeylS4` imports both and proves that these two 24-element groups and S₄ are the same group (see "Turn").
+- **The I Ching branch and the SU(3) main line are two structures**: `D_not_group_hom` proves that D breaks the group structure of (ℤ₂)³, and the description in `PhysicsInputs` calls them "two complete and disjoint structures on the same eight points". `DaguaCube` is still fully independent.
+- **The README still has unfilled placeholders**: Build status, Building, Checking axioms, Repository layout and Citation still contain `TODO` (for example "XX modules, XXXX build jobs"). The "Status of extensions" table also still says "computed, to be formalized", although the group factors of β₀ (`RGBridge`) and 6n_Q + 2n_L = 12 (`AnomalyLedger.family_split_unique`) are already formalized.
+- **Miscellany in the repo**: several `.zip` archives, `CubeToSU3.lean.bak` and build logs are also under version control; they do not affect the proof.
+
+### Open questions in the notes (`notes/OPEN_ITEMS.md`)
+
+- **Waiting for data**: the preregistered sin²θ₁₂ = 0.3184 (waiting for JUNO), sin²θ₂₃ = 1/2 and δ = 90° or 270° (waiting for DUNE, Hyper-K), the proton lifetime.
+- **Needing new assumptions, not just more computation**: connecting 五行 (the five phases) or 大卦 (the large hexagram scheme) to observables (in the dictionary, 大卦 is reduced to the parity of six lines), why "the weight row" is kept, what breaks "leptons as the fourth colour", and so on.
+- **Original files not found**: `Flavor.lean`, `Generations.lean` and `T_not_mem`, mentioned in the preregistration, are not in the repo.
+
+## Appendix A: module dependency graph
+
+```mermaid
+flowchart TB
+  subgraph MAIN["Main line: integer matrix D → su(3) → SU(3) → lattice gauge"]
+    direction TB
+    Core --> CompactSU3 --> CompactSU3Real --> SU3Group --> SU3Global
+    Core --> CrossProduct
+    Core --> WeightFlow
+    Core --> RGBridge
+    CompactSU3 --> Weyl --> WeylReal
+    CompactSU3Real --> WeylReal
+    SU3Global --> SU3Surjectivity --> SU3SpectralStages["SU3SpectralStage1…5"]
+    SU3Global --> GaugeTheory --> GaugeGlobal
+    SU3Global --> QCDKinematics --> QCDDynamics --> GaugeGlobal
+    QCDDynamics --> Clifford
+    QCDDynamics --> DimensionlessComparison
+    GaugeGlobal --> GaugeLocal --> LatticeGauge --> LatticeNonFlat
+    LatticeNonFlat --> WilsonAction
+    LatticeNonFlat --> LinkFromD --> ExpStage1 --> ExpStage2
+  end
+  subgraph CUBE["Branches: built on Cube"]
+    direction TB
+    Cube --> QianKunAxis --> RootMatch --> Weights
+    QianKunAxis --> AnomalyLedger
+    Cube --> Hexagon
+    Cube --> ClosedWalks
+    Cube --> Flavour
+    Cube --> CubeFlavourNoGo
+    Cube --> Rejected
+    Cube --> YouNian --> YouNianGray --> Hexagram --> Hexagram64 --> JingFang
+    YouNianGray --> YouNianThreeSystems
+  end
+  subgraph S4["S₄ link"]
+    WeylS4
+  end
+  subgraph IND["Independent modules (import no other project file)"]
+    CG["CG/* (11 files)"]
+    DaguaCube
+    CubeS4
+    Anomalies
+    PhysicsInputs
+  end
+  Core --> Cube
+  CrossProduct --> YouNian
+  ClosedWalks --> Rejected
+  Anomalies --> Rejected
+  WeylReal --> WeylS4
+  CubeS4 --> WeylS4
+```
+
+Arrows mean import (drawn from the `import` lines of each file at 037cfbe). "Main line" is the chain leading to SU(3) and lattice gauge theory; the "branches" are all built on `Cube` and are not used by the main line; the "independent modules" each stand alone. `WeylS4` connects to both `WeylReal` and `CubeS4`; this is where "turn three" proves the two 24-element groups are the same S₄.
+
+## Appendix B: main theorems by module
+
+Every theorem name below was looked up in the source. Each table follows the layers of the main line; within a layer the "role" is shared, so it is written in the subheading.
+
+### Layer one: integer core (Lean core only)
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `Core` | `D_squared`, `E01_E12`, `integral_kernel_image_structure` | D² = −3I + J; root chain [E₀₁, E₁₂] = E₀₂; the kernel of D is (a, a, a), the image is the vectors with coordinate sum zero, and the two meet only in zero |
+| `Cube` | `P_cubed`, `D_eq_P_sub_P_sq`, `cube_index_zero` | P³ = I; D = P − P²; the kernel of the cube hopping operator is zero, so its "chiral index" is zero |
+| `CrossProduct` | `D_is_cross`, `D_squared_from_cross` | Dv = v × (1, 1, 1), and the formula for D² can be rederived from the cross product |
+| `WeightFlow` | `D_eq_P_sub_P2`, `D_weight_is_root_zhen` and five others, `petrie_period_six` | Treating D as a flow dv/dt = Dv on weights, D sends each weight to a root (one statement each for 震, 坎, 艮, 巽, 離, 兌) |
+| `RGBridge` | `killing_eq_six_trace`, `CA_over_CF`, `beta0Times3_formula`, `asymptotic_freedom_iff`, `shear_inverse_linear` | Killing form = 6 × trace form; C_A/C_F = 9/4; 3β₀ = 33 − 2n_f; asymptotic freedom ⟺ n_f ≤ 16; under one-loop running, 1/y is linear in the flow parameter |
+
+### Layers two and three: su(3) and SU(3) (Mathlib)
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `CompactSU3` | `compactMatrix_mem_su3`, `Dg_eq_image_of_core_D`, `no_phi_is_lie_hom` | Builds a lattice of su(3) over the Gaussian integers; the integer D carries over unchanged; and proves that some seemingly natural correspondences are not Lie homomorphisms |
+| `CompactSU3Real` | `coeffLinearMap_injective`, `coeffLinearMap_surjective`, `bracketR_mem`, `integer_adD_scalar_extension` | Eight real coordinates ≅ su(3); closed under the bracket; ad D agrees at the integer and real layers |
+| `Weyl`, `WeylReal` | `cubeActR_bracket`, `actionKernel_eq`, `cube_48_kernel_2_image_24` | The cube's 48-element symmetry group acts on su(3) preserving the bracket; the kernel is {I, −I} and the image has 24 elements |
+| `WeylS4` | `cubeDiag_surjective`, `cubeSym_quot_mulEquiv_S4`, `closure_PXT_eq_cubePXT`, `weylImage_mulEquiv_S4`, `weyl_cube_S4_summary` | The action of the cube's symmetries on the four body diagonals covers all of S₄ with kernel ±I; the 24-element image on su(3), ⟨P, X, T⟩ and S₄ are the same group (new in 037cfbe) |
+| `SU3Group`, `SU3Global` | `exp_mem_SU3`, `continuous_expSU3`, `finrank_su3R` | exp sends su(3) into SU(3) and is continuous; su(3) is 8-dimensional |
+| `SU3Surjectivity` | `expSU3_surjective_of_unitarySpectralTheorem3` | As long as 3×3 unitary matrices can be diagonalized, exp is surjective (conditional version) |
+| `SU3SpectralStage1`…`5` | `cayley_isHermitian`, `cayley_recover`, `unitarySpectralTheorem3`, `expSU3_surjective` | Proves the spectral theorem for unitary matrices in-house via the Cayley transform; exp : su(3) → SU(3) is unconditionally surjective |
+
+### The bridge between the cube and the main line: roots, weights, representations
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `QianKunAxis` | `proj_kun`, `proj_qian`, `hex_equidistant`, `rotP_order_three`, `D_is_cross_with_axis` | Projecting along the Qian–Kun axis: 乾 and 坤 fall to the origin, the other six trigrams form a regular hexagon; P is the 120° turn about this axis |
+| `RootMatch` | `adjoint_eigenvalue_is_root`, `rootOf_injective_off_axis`, `stabiliser_fixes_axis` | The six non-axis vertices are the adjoint eigenvalues of six generators, i.e. the six roots of A₂; the stabiliser of the axis acts like the Weyl group |
+| `Weights` | `tensor_cube_decomposition`, `octet_roots_eq_cube_roots` | The weights of 3 ⊗ 3 ⊗ 3 split as 10 + 8 + 8 + 1; the roots of the octet are the cube's roots |
+
+### Gauge fields and QCD equations
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `GaugeTheory` | `Ad_mul`, `Ad_bracketR` | The adjoint action is a homomorphism and preserves the bracket |
+| `QCDKinematics` | `fieldStrength_mem_su3`, `yangMillsDensity_nonneg` | The field strength lies in su(3); the Yang–Mills density is non-negative (unit coupling) |
+| `QCDDynamics` | `fieldStrengthG_sub_naive`, `yangMillsDensityG_nonneg` | With coupling g_s, the field strength differs from the unit-coupling version only by (g_s − 1)[A_μ, A_ν] |
+| `Clifford` | `euclideanGamma_isClifford`, `isDiracProblem_euclideanGamma` | Gives one set of γ matrices satisfying the Euclidean Clifford relations |
+| `DimensionlessComparison` | `recover_naiveRHS`, `gS_MZ_central_sq_gt_one`, `calibrated_fieldStrength_gap` | Multiplying by a constant only changes the clock; but g_s changes the relative coefficient of dA and [A, A], and with the PDG α_s substituted the gap is an exact identity |
+| `GaugeGlobal` | `fieldStrength_gauge_covariant`, `fieldStrengthG_gauge_covariant` | The field strength is covariant under constant gauge transformations |
+| `GaugeLocal` | `mc_antiHermitian`, `mc_mem` | The Maurer–Cartan form of a local gauge transformation is anti-Hermitian; the step of lying in su(3) carries a "traceless" hypothesis |
+
+### The cube as a lattice
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `LatticeGauge` | `plaquette_gaugeAct`, `trace_plaquette_gaugeAct`, `pureGauge_isFlat`, `isFlat_gaugeAct` | Plaquette holonomy is conjugated under gauge transformations and its trace is invariant; a pure-gauge connection is flat; flatness is gauge invariant |
+| `LatticeNonFlat` | `cubeConn_not_flat`, `cubeConn_not_pureGauge`, `Prot_Sflip_ne` | The constant connection built from P and S = diag(1, −1, −1) is not flat, and is not pure gauge in any gauge |
+| `WilsonAction` | `wilsonAction_gaugeAct`, `wilsonAction_of_flat`, `cubeConn_wilsonAction` | The Wilson action is gauge invariant and zero when flat; the action of the connection above = 32 |
+| `LinkFromD`, `ExpStage1`, `ExpStage2` | `DmatM_antiHermitian`, `DmatM_cube_eq`, `exp_theta_DmatM` | D is anti-Hermitian and D³ = −3D; exp(θD) = P with θ = 2π/(3√3) |
+
+### Tests, rejections and ledgers (mostly built on `Cube`; `Anomalies` imports no other project file)
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `Hexagon` | `hex_candidate_differs` | A dimensionless candidate value is 216 on the cube and 48 on the hexagon, so it belongs to the cube only |
+| `ClosedWalks` | `kurtosis_is_seven_thirds`, `dimension_unique` | Counting closed walks gives kurtosis 7/3; the dimension recovered from it is uniquely 3 |
+| `Flavour` | `every_admissible_matrix_is_nonblock`, `ckm_dataset_decisively_nonblock` | Every CKM magnitude matrix above the experimental lower bounds is not block diagonal |
+| `CubeFlavourNoGo` | `S4_commutant_scalar`, `invariant_forces_degeneracy` | A mass matrix invariant under the cube's own S₄ (three-dimensional irreducible representation) can only be scalar, so all three generations have equal mass (no-go) |
+| `Rejected` | `candidate_has_weight_two`, `chirality_from_phases_rejected`, `ledger_size` | Records rejected candidates and why, e.g. a dimensionful ratio has weight 2 and is not scale invariant |
+| `Anomalies` | `all_anomalies_vanish`, `two_plus_one_forced` | All anomalies of the specified fermion table cancel; the anomaly conditions force "two families on one side, one on the other" |
+| `AnomalyLedger` | `xQ_spectrum_unique`, `family_split_unique`, `anomalies_all_vanish`, `colour_vector_like`, `xCubed_by_family` | The spectrum of X_Q is forced to (−1/3, −1/3, 2/3); 2 + 1 is the only anomaly-free split; all six anomalies of the 15 fields are zero |
+
+### The I Ching branch (built on `Cube`)
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `YouNian` | `dy_is_xor`, `auspicious_subgroup`, `dyCycle_is_hamiltonian`, `D_not_group_hom` | The 遊年 (You Nian) table is the XOR multiplication table of (ℤ₂)³; the auspicious directions form an index-2 subgroup; the 遊年 star order is a Hamiltonian cycle on the cube; D breaks this group structure |
+| `YouNianGray`, `YouNianThreeSystems` | `dyTable_eq_grayRank`, `phi_order_four`, `dimu_is_tianfu_reversed` | The 遊年 order is a Gray code; the three 遊年 systems are reversals or mirror images of each other |
+| `Hexagram`, `Hexagram64` | `auspicious_hexagram_subgroup`, `thirtysix_palaces`, `degree_six` | The 32 auspicious hexagrams form an index-2 subgroup; 56 non-self-inverse hexagrams plus 8 self-inverse ones give 36 palaces |
+| `JingFang` | `kernel_eq_pureHex`, `all64_covers`, `step_gui_hun` | 京房 (Jing Fang) eight palaces: the kernel of δ is exactly the eight pure hexagrams; the eight-palace arrangement passes through all 64 hexagrams exactly; the step from 遊魂 to 歸魂 changes three lines at once |
+
+### Independent modules (import no other project file)
+
+| Module | Representative theorems | Plain statement |
+| --- | --- | --- |
+| `CG/Convention`, `Fundamental` | `eps_cyclic`, `anti_is_3bar_offdiag`, `completeness` | Conventions for the ε tensor; the antisymmetric combination transforms as 3̄; complete decomposition of 3 ⊗ 3 |
+| `CG/Baryon`, `Meson` | `completeness3`, `sing_invariant_offdiag`, `meson_completeness`, `oct_invariant` | 3 ⊗ 3 ⊗ 3 = 10 ⊕ 8_S ⊕ 8_A ⊕ 1; 3 ⊗ 3̄ = 8 ⊕ 1, the singlet is invariant |
+| `CG/Gluons` | `no_ninth_gluon`, `gluon_completeness`, `colour_unbroken` | The identity matrix is not traceless, so there are only 8 gluons; colour symmetry is exactly unbroken |
+| `CG/BCJ`, `NonlinearColour` | `jacobi`, `colour_structures_two`, `f3_identity_decouples`, `quartic_is_glued` | The Jacobi identity; the four-gluon colour factor is two three-gluon vertices glued together; the colour-singlet direction decouples from every gluon vertex |
+| `CG/ColourFactors` | `fundamental_casimir`, `adjoint_casimir`, `b0_positive_iff` | Values of C_F, C_A, T_F; β₀ > 0 ⟺ n_f ≤ 16 |
+| `CG/SpringRing`, `HuckelRing` | `broken_mode_split`, `degenerate_iff_beta_zero` | A ring of three springs: the degenerate eigenvalue 3 splits linearly under perturbation into 3 and 3 + 2e; the Hückel-ring analogue |
+| `CG/LatticeLaplacian` | `laplacian_eigen`, `spectrum_multiplicities` | Laplacian eigenvalues of the cube graph Q₃ are 0, 2, 4, 6 with multiplicities 1, 3, 3, 1 |
+| `DaguaCube` | `pub_matches`, `he_shi`, `yuan_parity`, `shells`, `circ_opposite`, `compl_exactly_512`, `xor_layers`, `zong_not_xor` | The hexagram cycle number = N(upper trigram XOR lower trigram) matches the published 分運 table on all 64 hexagrams; 合十; upper/lower 元 = parity; the subspaces complementary to the diagonal subgroup number exactly 512; only XOR with 乾 swaps the whole layers 3 and 3̄; the 綜 (reversed) hexagram is not an XOR |
+| `CubeS4` | `respects_cuo`, `act_hom`, `act_injective`, `act_onto_S4`, `act_onto_A4`, `iso_summary` | Group action on the four body diagonals: ⟨P, X⟩ corresponds one-to-one with the 12 even permutations (≅ A₄), ⟨P, X, T⟩ with all 24 permutations (≅ S₄), without using any classification theorem for groups |
+| `PhysicsInputs` | `physical_ledger` | Gathers the 8 physical axioms into one ledger (next section) |
+
+## Appendix C: axiom audit and claim-boundary detail
+
+Every mathematical theorem depends only on Lean's three standard axioms `propext`, `Classical.choice`, `Quot.sound`; of the project's own 11 `axiom` declarations, only the single ledger theorem `physical_ledger` uses any, and it uses only 8 of them.
+
+- **What is absent**: the source contains no live `sorry`, `admit` or `native_decide` (checked with grep; every occurrence is in a comment). The `ProbeExp*.lean` files in the root folder are debugging files, and the root file deliberately does not import them.
+- **Parts using fewer axioms**: the files that use only the Lean core (`Core`, `RGBridge`, `CG/*`, `DaguaCube`, `CubeS4` and others) run entirely in the kernel via `decide` and `omega`. The description in `CheckAll.lean` says the CG layer uses at most `propext` and `Quot.sound`, and the description in `DaguaCube.lean` says it uses only `propext`.
+- **Conditional theorems**: `mc_mem` carries "the Maurer–Cartan form is traceless" as a field of a structure (`G.traceless`); it is not an axiom, but it is not yet proved either.
+
+### The 11 physical axioms
+
+| Axiom | File | Content | Used by |
+| --- | --- | --- | --- |
+| `pi_holonomy` | `PhysicsInputs` | The holonomy of the chosen face is π (geometric quantization) | `physical_ledger` |
+| `flavor_dictionary` | `PhysicsInputs` | The chosen modes correspond to physical flavours | `physical_ledger` |
+| `born_rule` | `PhysicsInputs` | Probability = squared modulus of the amplitude | `physical_ledger` |
+| `p_wave_phase_space` | `PhysicsInputs` | The relevant partial widths carry a p³ factor | `physical_ledger` |
+| `chirality` | `PhysicsInputs` | Lorentz chirality exists, and the flavour triplet is placed in the left-handed fields (`cube_index_zero` proves it cannot be derived) | `physical_ledger` |
+| `color_factor` | `PhysicsInputs` | The SU(3)_c colour factor is a separate input; the cube supplies only one A₂ | `physical_ledger` |
+| `weak_direction` | `PhysicsInputs` | One of three equivalent A₁ subsystems is chosen as the weak direction (S₃ broken to ℤ₂) | `physical_ledger` |
+| `discretization` | `PhysicsInputs` | From continuous rotations about the axis, 120° is chosen, i.e. the cube's eight corners are chosen | `physical_ledger` |
+| `family_dictionary` | `AnomalyLedger` | The cube's three coordinate directions are read as three fermion families | none |
+| `chirality_dictionary` | `AnomalyLedger` | The sign of Γ□ = P₂ − P₁ chooses 3_L or 3̄_L | none |
+| `center_phase_dictionary` | `AnomalyLedger` | The relative phase of the two coinciding centres is kept as U(1)_X | none |
+
+`physical_ledger` is only a ledger that joins the 8 axioms with "and", so that `#print axioms` lists them all at once; the axioms' types are all opaque `Prop`s, and no mathematical content can be derived from them. The 3 in `AnomalyLedger` are used by no theorem. 037cfbe also corrected the note at the top of `CheckAll.lean`: only `physical_ledger` depends on the 8 in `PhysicsInputs`, and the 3 in `AnomalyLedger` (11 declarations in total) should not appear in any line.
+
+### The README's claim boundary
+
+The README's "Exact claim boundary" sorts the claims into three kinds.
+
+**Machine-verified (11 items)**
+
+1. The original integer D carries over unchanged into the Gaussian-integer lattice.
+2. The real vector space of 3×3 anti-Hermitian traceless complex matrices is linearly equivalent to eight real coordinates.
+3. The commutator is closed in this space.
+4. Its elements exponentiate to special unitary matrices.
+5. The declared action of finite signed permutations preserves the bracket.
+6. The specified anomaly table and CKM table satisfy the encoded integer claims.
+7. exp : su(3) → SU(3) is unconditionally surjective; the unitary spectral theorem it needs is proved here, not assumed.
+8. The cube's six non-axis vertices are the six roots of A₂, in the sense that each is an adjoint eigenvalue of the corresponding generator.
+9. The field strength is covariant under constant gauge transformations; the Maurer–Cartan form of a local gauge transformation is anti-Hermitian.
+10. With the cube as a lattice: holonomy is conjugated under gauge transformations, pure-gauge connections are flat, and there is a connection built from the cube's own symmetries that is not flat in any gauge.
+11. The Wilson action of this connection is 32, a gauge-invariant real number that no change of frame can lower.
+
+**Conditional or not yet formalized (8 items)**: see "Unfinished and open parts" in the main text.
+
+**Physical dictionary only, not theorems: the provable part and the part only experiment can test**
+
+Each of the four physical-dictionary entries listed in the README splits into two halves: the left column is mathematics Lean has already proved; the right column is the correspondence "this mathematical object is that thing in reality", which only experiment can test.
+
+| Provable mathematical core (proved in Lean) | Physical correspondence testable only by experiment |
+| --- | --- |
+| D sends the six non-axis vertices to the six roots of A₂, and these are exactly the adjoint eigenvalues of the corresponding generators (`RootMatch.adjoint_eigenvalue_is_root`); the two axis vertices 乾 and 坤 are sent to the zero vector, and the generator assigned to them is the zero matrix (`rootOf_axis`, `genOf`). `Weights` writes the weights of the octet as the six roots plus the zero weight twice (`tensor_cube_decomposition`, `octet_roots_eq_cube_roots`). No theorem assigns 乾 and 坤 each to a Cartan generator; only a comment in `LatticeGauge` says the Qian–Kun axis "picks out a Cartan direction". | **Eight vertices = eight gluons**: vertices are geometric points, gluons are particles in experiments, and equating the two is an interpretation. |
+| `SU3` is defined in Lean directly as Mathlib's `specialUnitaryGroup (Fin 3) ℂ` (`SU3Group`); the su(3) built from D is an 8-dimensional real Lie algebra (`finrank_su3R`), and exponentiation covers all of SU(3) (`expSU3_surjective`). | **This SU(3) = nature's colour group**: this rests on experiment, e.g. hadrons are all colour singlets, and the number of colours 3 in the R ratio. `color_factor` in `PhysicsInputs` also states explicitly that the cube supplies only one A₂, and the colour group SU(3)_c is a separate input. |
+| A conditional statement: given the candidate fermion content of a 331-type model, the five gauge anomalies and the gravitational anomaly all vanish (`Anomalies.all_anomalies_vanish`); the spectrum of X_Q is forced to (−1/3, −1/3, 2/3) (`xQ_spectrum_unique`); 6n_Q + 2n_L = 12 has only two solutions (`family_split_unique`). The converse direction is proved too: the index of the hopping operator on the cube is 0, and no phase can produce chirality (`Cube.cube_index_zero`). | **Lorentz chirality, the weak direction, particle assignments, the 331 model's β**: modelling choices. Chirality is put in by the `chirality` axiom; the weak direction by `weak_direction`, whose description says the three A₁ subsystems are geometrically equivalent and which one is chosen is not determined by the cube; particle assignments by `flavor_dictionary` and the three dictionary axioms of `AnomalyLedger`. `Anomalies` notes itself that anomaly cancellation only constrains chiral theories, so these theorems take the chiral input as a premise. |
+| Relations between formulas: C_A/T_F = 6 (`RGBridge.CA_over_TF_eq`), 3β₀ = 33 − 2n_f (`beta0Times3_formula`), asymptotic freedom exactly when n_f ≤ 16 (`asymptotic_freedom_iff`); arithmetic after inputs are substituted, e.g. g_s(M_Z)² > 1 (`DimensionlessComparison.gS_MZ_central_sq_gt_one`). | **Measured couplings, masses, scale setting**: numbers such as α_s(M_Z) = 0.118 are experimental central values substituted in; dimensionful numbers need at least one external scale. |
+
+The right column cannot, in principle, be proved in Lean: these are not mathematical statements but claims that mathematical objects correspond to the experimental world, and Lean can only prove relations between mathematical objects. The project handles them by declaring these correspondences as axioms of opaque type (the 8 in `PhysicsInputs` go only into the `physical_ledger` ledger, and the 3 in `AnomalyLedger` are used by no theorem), and by stating the line in the README's claim boundary; the left column is all machine-verified and depends only on Lean's three standard axioms.
+
+The README also stresses that a finite combinatorial structure can only give dimensionless ratios, and every dimensionful number needs at least one external scale. In `DimensionlessComparison`, g_s(M_Z) ≈ 1.2177 is a substituted PDG calibration value, not a cube theorem.
+
+Sources: the project [README](../README.md), [`CheckAll.lean`](../CheckAll.lean) and the module sources under [`CubeToSU3/`](../CubeToSU3/) (commit 037cfbe).

@@ -1,0 +1,334 @@
+# CubeToSU3Lean_QCDDynamics 證明綱領：起承轉合
+
+> 繁體中文版 · [English version](PROOF_OUTLINE.en.md)
+>
+> 這份綱領對照的原始碼版本是 commit 037cfbe。文中每個定理名、檔名都在原始碼裡逐一找過；英文版是同一份內容的忠實翻譯，定理名、檔名與 commit 對照完全一致。
+
+## 總覽
+
+這個 repo 用 Lean 4 機器驗證一條已知的數學鏈，可以照起承轉合來讀：起於一個 3×3 整數矩陣 D = P − P²；承於把 D 一路搬成李代數 su(3) 和李群 SU(3)；轉在三處（D 取指數回到立方體的旋轉 P、立方體六個頂點正是 A₂ 的根、立方體的對稱正是 S₄）；合於立方體上的 SU(3) 格點規範場，再加一本 8 條物理公理的帳本。它不宣稱推導出新物理；README 自己說貢獻是「組織方式」加上「形式化驗證」。
+
+- **對象**：本 repo 的 `main`，commit 037cfbe（新增 `WeylS4.lean`，並改正 `CheckAll.lean` 開頭的公理說明）。
+- **規模**：`CubeToSU3/` 底下 64 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
+- **工具鏈**：Lean v4.16.0、Mathlib v4.16.0。
+- **稽核檔**：`CheckAll.lean` 有 200 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條），`CubeToSU3/Check.lean` 另有 120 條，`CheckCG.lean` 8 條。
+- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。這份綱領依原始碼整理，撰寫時沒有重新建置。
+
+一個讀者最該先知道的事：**通往 SU(3) 的主線不 import `Cube.lean`**。主線只用到 D 這個「三個點上的循環」，立方體是透過 `QianKunAxis`、`RootMatch` 這兩個檔「對上」主線的（六個頂點正好是 A₂ 的六個根），不是主線的前提。
+
+## 起：三個點上的循環
+
+要回答的問題是：只拿一個整數 3×3 矩陣當種子，能不能一步一步建出 su(3)、SU(3) 和格點規範場，而且每一步都讓 Lean 檢查過。這個種子是 D = P − P²。
+
+P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點上的循環，轉三次回到原處（`P_cubed`：P³ = I）。D 是「往前轉一次」減「往前轉兩次」（`D_eq_P_sub_P_sq`）。這個差有兩個好性質，都在 `Core` 裡用整數算完：
+
+- **D 是繞 (1, 1, 1) 軸的外積**：`D_is_cross` 證 D 作用在向量 v 上就是 (1, 1, 1) × v。這條軸就是立方體的乾坤對角線。
+- **D 的平方很乾淨**：`D_squared` 證 D² = −3I + J（J 是全 1 矩陣），所以 D 在垂直於軸的平面上像一個放大了 √3 倍的 90° 旋轉。
+
+同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，但通往 SU(3) 的主線不 import 它。
+
+## 承：把 D 搭成 su(3) 和 SU(3)
+
+承接的工作是把同一個整數 D 原封不動地往上搬，每換一層數系都證明「搬過來的還是原來那個」。這一段沒有新想法，只有一層一層的地基。
+
+1. **整數到高斯整數**（`CompactSU3`）。`Dg_eq_image_of_core_D` 證高斯整數格點裡的 D 正是 `Core` 那個 D 的像。
+2. **到實數，得到 su(3)**（`CompactSU3Real`）。`coeffLinearMap_injective` 和 `coeffLinearMap_surjective` 合起來說：八個實數座標和「3×3 反厄米、無跡的複矩陣」一一對應。`bracketR_mem` 證交換子留在裡面，所以這是一個李代數。`integer_adD_scalar_extension` 保證整數層的 ad D 和實數層的是同一個運算。
+3. **取指數，得到 SU(3)**（`SU3Group` → `SU3Global`）。`exp_mem_SU3` 證 su(3) 的元素取指數會落在 SU(3)。
+4. **反過來每個 SU(3) 元素都打得到**（`SU3Surjectivity` → `SU3SpectralStage1`…`5`）。`SU3Surjectivity` 先在「么正矩陣可以對角化」的假設下證 exp 滿射；五個 Stage 檔用 Cayley 變換把這個三維么正譜定理自己證出來（`unitarySpectralTheorem3`），於是 `expSU3_surjective` 成為無條件的定理。
+5. **把立方體的對稱搬上 su(3)**（`Weyl` → `WeylReal`）。立方體的 48 個帶號置換以共軛作用在 su(3) 的高斯整數格點上，`cubeActR_bracket` 證它保持括號，`cube_48_kernel_2_image_24` 證核恰好是 ±I、像恰好 24 個元素。這 24 個是什麼群，留到「轉」回答。
+
+到這裡為止，su(3) 和 SU(3) 是照教科書的定義建出來的，立方體只是一組作用在上面的對稱。
+
+## 轉：立方體原來就在 su(3) 裡面
+
+轉的地方有三處，每一處都把「立方體」和「su(3)」這兩個原本分開的東西證成同一件事。
+
+### 轉一：D 取指數，回到立方體的旋轉 P
+
+D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明它還會回到 P：`exp_theta_DmatM` 證 exp(θD) = P，θ = 2π/(3√3)。這和「起」的兩個性質對得上：D 是放大 √3 倍、繞乾坤軸的 90° 旋轉，取 θ 倍再取指數，正好是繞同一軸轉 120°。所以立方體的對稱 P 是 su(3) 裡一個元素生成的，格點上的連結變數可以直接由 D 給出。
+
+### 轉二：立方體的六個頂點就是 A₂ 的六個根
+
+- **投影**（`QianKunAxis`）：沿乾坤對角線往下看，乾、坤落到原點（`proj_qian`、`proj_kun`），其餘六卦等距排成正六邊形（`hex_equidistant`），P 就是繞這條軸轉 120°（`rotP_order_three`）。
+- **對上根**（`RootMatch`）：`adjoint_eigenvalue_is_root` 證這六個頂點正好是對應生成元在伴隨表示下的特徵值，也就是 SU(3) 的根系統 A₂。
+- **對上權**（`Weights`）：`tensor_cube_decomposition` 證 3 ⊗ 3 ⊗ 3 的權重分解成 10 + 8 + 8 + 1，`octet_roots_eq_cube_roots` 證八重態的根就是立方體的根。
+
+### 轉三：立方體的對稱群就是 S₄
+
+「承」第 5 步留下一個 24 元群。另一個獨立的檔 `CubeS4` 在四條體對角線上證了 ⟨P, X, T⟩ ≅ S₄（X = diag(1, −1, −1)，T 交換後兩個座標）。037cfbe 新增的 `WeylS4` 把這兩件事接成一件：
+
+1. **立方體對稱 → S₄**：`cubeDiag` 是 48 元立方體群在四條體對角線上的作用。`cubeDiag_surjective` 證它打到全部 24 個置換，`cubeDiag_eq_one_iff` 證只有 ±I 被送到恆等，所以 `cubeSym_quot_mulEquiv_S4` 給出 48 元群模掉 ±I ≅ S₄。
+2. **和 su(3) 上的作用同一個核**：`ker_cubeDiag_eq_ker_weylAction` 證對角線作用和 su(3) 上的作用，殺掉的都正好是 ±I。
+3. **挑出 ⟨P, X, T⟩**：`cubePXT` 是符號翻轉次數為偶數的那 24 個對稱。`centralNeg_not_mem` 證 −I 不在裡面，`closure_PXT_eq_cubePXT` 證它正是 P、X、T 生成的子群，`mem_cubePXT_iff_mem_G24` 和 `act_vtxList` 證它在頂點與對角線上的作用和 `CubeS4` 的表一字不差。
+4. **三個 24 元群是同一個**：`cubePXT_mulEquiv_weylImage` 給出 ⟨P, X, T⟩ ≅ su(3) 上的 24 元像，`cubePXT_mulEquiv_S4` 給出 ⟨P, X, T⟩ ≅ S₄，合起來 `weylImage_mulEquiv_S4` 說 su(3) 上的像就是 S₄；`weylImage_card` 再驗一次個數是 24，`weyl_cube_S4_summary` 把以上收成一條。
+
+這些都是明確寫出來的群同構，不靠任何公理以外的假設。三個轉折之後，立方體不再只是旁邊的類比：它的旋轉是 su(3) 生成的，它的頂點是 su(3) 的根，它的對稱群作用在 su(3) 上恰好是 S₄。
+
+## 合：收到立方體上的 SU(3) 規範場
+
+合的結論是：立方體可以當成格點，上面放 SU(3) 的規範場，而且有一個用立方體自己的對稱做出來、怎麼換規範都去不掉的場。到這一步為止全是數學定理；物理只在最後以一本帳本的形式出現。
+
+### 收束成規範場
+
+- **連續的規範場**（`GaugeTheory`、`QCDKinematics` → `QCDDynamics` → `GaugeGlobal` → `GaugeLocal`）：`Ad_bracketR` 證伴隨作用保持括號，`fieldStrength_gauge_covariant` 證場強對常數規範變換共變，`mc_antiHermitian` 證局部規範變換的 Maurer–Cartan 形式反厄米。
+- **立方體當格點**（`LatticeGauge` → `LatticeNonFlat` → `WilsonAction`）：`plaquette_gaugeAct` 證小方塊和樂隨規範變換共軛，`trace_plaquette_gaugeAct` 證它的跡不變，`pureGauge_isFlat` 證純規範聯絡處處平坦。
+- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。加上「轉一」的 exp(θD) = P，這個場的連結變數就是由 D 生成的。
+- **往物理的延伸**（`RGBridge`、`CG/*`、`DimensionlessComparison`）：從 `Core` 的八個矩陣算出 C_A/T_F = 6、C_A/C_F = 9/4、3β₀ = 33 − 2n_f。一圈係數 11/3、4/3 是當輸入用的，檔案自己寫明不是立方體定理。
+
+### 用到哪些物理公理
+
+所有數學定理只依賴 Lean 的三個標準公理 `propext`、`Classical.choice`、`Quot.sound`，沒有 `sorry`。專案宣告了 11 條 `axiom`：
+
+- **`PhysicsInputs` 的 8 條**：`pi_holonomy`、`flavor_dictionary`、`born_rule`、`p_wave_phase_space`、`chirality`、`color_factor`、`weak_direction`、`discretization`。只有帳本定理 `physical_ledger` 用到它們，而且只是用「且」把它們接起來，型別都是不透明的 `Prop`，推不出任何數學內容。
+- **`AnomalyLedger` 的 3 條**：`family_dictionary`、`chirality_dictionary`、`center_phase_dictionary`，沒有任何定理用到。
+
+`CheckAll.lean` 的 200 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
+
+### 主張的邊界
+
+README 的「Exact claim boundary」把主張分成三類：
+
+1. **機器驗證過的 11 項**：從 D 搬進 su(3)、exp 無條件滿射、六個頂點是 A₂ 的根、規範共變、立方體上的不平坦聯絡與 Wilson 作用 32 等，逐項列在附錄 C。
+2. **條件性或尚未形式化的 8 項**：列在下一節。
+3. **只是物理字典、不是定理的**：立方體八個頂點 = 八個膠子、這個 SU(3) = 物理的色群、手徵與粒子指派、量到的耦合常數與質量（每條可證的數學核心與只能靠實驗的部分，兩欄對照在附錄 C）。有因次的數都要一個外部尺度，例如 g_s(M_Z) ≈ 1.2177 是代入的校準值。
+
+所以這個證明合在「一套經過機器驗證的數學結構，加上一本寫明了的物理字典」，不宣稱從立方體推出新物理。
+
+## 未完成與開放的部分
+
+最大的缺口在連續場論那一端：局部規範共變、從作用量推出楊–米爾斯方程、量子化都還沒有。數學骨架那一端只剩幾個「和 Mathlib 接軌」的工作。
+
+### README 列的條件性或尚未形式化項目
+
+1. ℚ³ = ker D ⊕ im D（維度 1 + 2）：`Core` 只證了整數版的核、像、交集，沒有證有理數的直和。
+2. 手建的帶號置換群和 Mathlib 意義下的 A₂ 根系統沒有接上；`RootMatch` 證了六個頂點是六個根，但沒用 Mathlib 的根系統 API。
+3. 局部規範變換的 Maurer–Cartan 形式無跡：要靠 Jacobi 公式，而 Mathlib v4.16.0 沒有行列式的導數，目前當假設帶著。
+4. 場強的局部（隨點變化）規範共變：齊次部分已在 `GaugeGlobal`，剩下非齊次餘項與 Maurer–Cartan 項的抵消。
+5. SU(3) 的光滑流形 `LieGroup` 實例。
+6. 把 [P₁, H_u] = [P₁, H_d] = 0 連到區塊 CKM 矩陣的味對齊定理。
+7. 每個 CKM 界的實驗來源與誤差建模。
+8. 作用量泛函與變分推導：楊–米爾斯方程現在是當「殘差」寫下來的，不是從時空積分的作用量推出的。
+
+### QCD 那一端還缺的（README 的 QCD scope）
+
+主叢、閔可夫斯基度規、γ 矩陣的 Clifford 關係（`DiracEquation` 目前接受任意四個矩陣；`Clifford` 只給了一組歐氏的例子）、變分推導、Grassmann 場、規範固定與鬼場、量子化、重整化、禁閉、強子譜。README 解釋了為什麼連續端停在這裡：時空取 `Fin 4 → ℝ` 是可縮的，上面的主叢都是平凡的，而 Mathlib 沒有主叢和特徵類；所以改走格點，在格點上「不平凡」是可以判定的有限命題。
+
+### 讀原始碼看到的缺口
+
+- **S₄ 兩處已經接起來（037cfbe）**：先前 `WeylReal` 只證了 su(3) 上的像有 24 個元素，`CubeS4` 另外證了 ⟨P, X, T⟩ ≅ S₄，兩者互不 import。新的 `WeylS4` 同時 import 兩者，證明這兩個 24 元群和 S₄ 是同一個群（見「轉」）。
+- **易經支線與 SU(3) 主線是兩套結構**：`D_not_group_hom` 證 D 會破壞 (ℤ₂)³ 的群結構，`PhysicsInputs` 的說明稱為「同一組八個點上兩個完整而不相交的結構」。`DaguaCube` 仍完全獨立。
+- **README 還有未填的佔位符**：Build status、Building、Checking axioms、Repository layout、Citation 幾處還留著 `TODO`（例如「XX modules, XXXX build jobs」）。「Status of extensions」表也還寫著「computed, to be formalized」，其實 β₀ 的群因子（`RGBridge`）和 6n_Q + 2n_L = 12（`AnomalyLedger.family_split_unique`）已經形式化了。
+- **repo 裡的雜項**：幾個 `.zip` 壓縮檔、`CubeToSU3.lean.bak`、建置日誌也在版本庫裡，不影響證明。
+
+### 筆記裡的開放問題（`notes/OPEN_ITEMS.md`）
+
+- **等數據**：預先登記的 sin²θ₁₂ = 0.3184（等 JUNO）、sin²θ₂₃ = 1/2 與 δ = 90° 或 270°（等 DUNE、Hyper-K）、質子壽命。
+- **要新假設、不是補算的**：五行或大卦接到可觀測量（大卦在字典裡只剩六爻奇偶）、為什麼保留「權那一行」、是什麼打破「輕子是第四色」等。
+- **找不到的原檔**：預先登記提到的 `Flavor.lean`、`Generations.lean`、`T_not_mem` 不在 repo 裡。
+
+## 附錄 A：模組依賴圖
+
+```mermaid
+flowchart TB
+  subgraph MAIN["主線：整數矩陣 D → su(3) → SU(3) → 格點規範"]
+    direction TB
+    Core --> CompactSU3 --> CompactSU3Real --> SU3Group --> SU3Global
+    Core --> CrossProduct
+    Core --> WeightFlow
+    Core --> RGBridge
+    CompactSU3 --> Weyl --> WeylReal
+    CompactSU3Real --> WeylReal
+    SU3Global --> SU3Surjectivity --> SU3SpectralStages["SU3SpectralStage1…5"]
+    SU3Global --> GaugeTheory --> GaugeGlobal
+    SU3Global --> QCDKinematics --> QCDDynamics --> GaugeGlobal
+    QCDDynamics --> Clifford
+    QCDDynamics --> DimensionlessComparison
+    GaugeGlobal --> GaugeLocal --> LatticeGauge --> LatticeNonFlat
+    LatticeNonFlat --> WilsonAction
+    LatticeNonFlat --> LinkFromD --> ExpStage1 --> ExpStage2
+  end
+  subgraph CUBE["旁支：建在 Cube 上"]
+    direction TB
+    Cube --> QianKunAxis --> RootMatch --> Weights
+    QianKunAxis --> AnomalyLedger
+    Cube --> Hexagon
+    Cube --> ClosedWalks
+    Cube --> Flavour
+    Cube --> CubeFlavourNoGo
+    Cube --> Rejected
+    Cube --> YouNian --> YouNianGray --> Hexagram --> Hexagram64 --> JingFang
+    YouNianGray --> YouNianThreeSystems
+  end
+  subgraph S4["S₄ 連結"]
+    WeylS4
+  end
+  subgraph IND["獨立模組（不 import 專案其他檔）"]
+    CG["CG/*（11 個檔）"]
+    DaguaCube
+    CubeS4
+    Anomalies
+    PhysicsInputs
+  end
+  Core --> Cube
+  CrossProduct --> YouNian
+  ClosedWalks --> Rejected
+  Anomalies --> Rejected
+  WeylReal --> WeylS4
+  CubeS4 --> WeylS4
+```
+
+箭頭表示 import（依 037cfbe 各檔的 `import` 行畫出）。「主線」是通往 SU(3) 與格點規範的那一串；「旁支」都建在 `Cube` 上、不被主線用到；「獨立模組」各自單獨成立。`WeylS4` 同時接 `WeylReal` 和 `CubeS4`，就是「轉三」把兩個 24 元群證成同一個 S₄ 的地方。
+
+## 附錄 B：逐模組的主要定理
+
+下面每個定理名稱都在原始碼裡逐一找過。每張表依主線的層次排列；同一層裡「角色」相同，所以寫在小標題上。
+
+### 第一層：整數核心（只用 Lean 核心）
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `Core` | `D_squared`、`E01_E12`、`integral_kernel_image_structure` | D² = −3I + J；根鏈 [E₀₁, E₁₂] = E₀₂；D 的核是 (a, a, a)、像是座標和為零的向量、兩者只交於零 |
+| `Cube` | `P_cubed`、`D_eq_P_sub_P_sq`、`cube_index_zero` | P³ = I；D = P − P²；立方體跳躍算子的核是零，所以它的「手徵指標」為零 |
+| `CrossProduct` | `D_is_cross`、`D_squared_from_cross` | Dv = v × (1, 1, 1)，D² 的公式也能從外積重新推出 |
+| `WeightFlow` | `D_eq_P_sub_P2`、`D_weight_is_root_zhen` 等六條、`petrie_period_six` | 把 D 當流 dv/dt = Dv 作用在權上，D 把每個權送到一個根（震、坎、艮、巽、離、兌各一條） |
+| `RGBridge` | `killing_eq_six_trace`、`CA_over_CF`、`beta0Times3_formula`、`asymptotic_freedom_iff`、`shear_inverse_linear` | Killing 形式 = 6 × 跡形式；C_A/C_F = 9/4；3β₀ = 33 − 2n_f；漸近自由 ⟺ n_f ≤ 16；一圈跑動下 1/y 對流參數線性 |
+
+### 第二、三層：su(3) 與 SU(3)（Mathlib）
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `CompactSU3` | `compactMatrix_mem_su3`、`Dg_eq_image_of_core_D`、`no_phi_is_lie_hom` | 在高斯整數上建出 su(3) 的格點；整數 D 原樣搬進來；並證明某些看似自然的對應不是李同態 |
+| `CompactSU3Real` | `coeffLinearMap_injective`、`coeffLinearMap_surjective`、`bracketR_mem`、`integer_adD_scalar_extension` | 八個實座標 ≅ su(3)；括號封閉；整數層與實數層的 ad D 一致 |
+| `Weyl`、`WeylReal` | `cubeActR_bracket`、`actionKernel_eq`、`cube_48_kernel_2_image_24` | 立方體 48 元對稱群作用在 su(3) 上保持括號；核是 {I, −I}，像有 24 個元素 |
+| `WeylS4` | `cubeDiag_surjective`、`cubeSym_quot_mulEquiv_S4`、`closure_PXT_eq_cubePXT`、`weylImage_mulEquiv_S4`、`weyl_cube_S4_summary` | 立方體對稱在四條體對角線上的作用打滿 S₄、核是 ±I；su(3) 上的 24 元像、⟨P, X, T⟩、S₄ 三者是同一個群（037cfbe 新增） |
+| `SU3Group`、`SU3Global` | `exp_mem_SU3`、`continuous_expSU3`、`finrank_su3R` | exp 把 su(3) 送進 SU(3)，而且連續；su(3) 是 8 維 |
+| `SU3Surjectivity` | `expSU3_surjective_of_unitarySpectralTheorem3` | 只要 3×3 么正矩陣能對角化，exp 就是滿射（條件版） |
+| `SU3SpectralStage1`…`5` | `cayley_isHermitian`、`cayley_recover`、`unitarySpectralTheorem3`、`expSU3_surjective` | 用 Cayley 變換自己證出么正矩陣的譜定理，exp : su(3) → SU(3) 無條件滿射 |
+
+### 立方體與主線的橋：根、權、表示
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `QianKunAxis` | `proj_kun`、`proj_qian`、`hex_equidistant`、`rotP_order_three`、`D_is_cross_with_axis` | 沿乾坤軸投影：乾、坤落到原點，其餘六卦成正六邊形；P 是繞這條軸轉 120° |
+| `RootMatch` | `adjoint_eigenvalue_is_root`、`rootOf_injective_off_axis`、`stabiliser_fixes_axis` | 六個非軸頂點是六個生成元的伴隨特徵值，也就是 A₂ 的六個根；軸的穩定子像 Weyl 群那樣作用 |
+| `Weights` | `tensor_cube_decomposition`、`octet_roots_eq_cube_roots` | 3 ⊗ 3 ⊗ 3 的權重分解成 10 + 8 + 8 + 1；八重態的根就是立方體的根 |
+
+### 規範場與 QCD 方程
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `GaugeTheory` | `Ad_mul`、`Ad_bracketR` | 伴隨作用是同態，並保持括號 |
+| `QCDKinematics` | `fieldStrength_mem_su3`、`yangMillsDensity_nonneg` | 場強落在 su(3)；楊–米爾斯密度非負（單位耦合） |
+| `QCDDynamics` | `fieldStrengthG_sub_naive`、`yangMillsDensityG_nonneg` | 加入耦合 g_s 後，場強和單位耦合版本只差 (g_s − 1)[A_μ, A_ν] |
+| `Clifford` | `euclideanGamma_isClifford`、`isDiracProblem_euclideanGamma` | 給出一組滿足歐氏 Clifford 關係的 γ 矩陣 |
+| `DimensionlessComparison` | `recover_naiveRHS`、`gS_MZ_central_sq_gt_one`、`calibrated_fieldStrength_gap` | 乘一個常數只改時鐘；但 g_s 改變 dA 和 [A, A] 的相對係數，代入 PDG 的 α_s 後差距是確切的恆等式 |
+| `GaugeGlobal` | `fieldStrength_gauge_covariant`、`fieldStrengthG_gauge_covariant` | 場強對常數規範變換共變 |
+| `GaugeLocal` | `mc_antiHermitian`、`mc_mem` | 局部規範變換的 Maurer–Cartan 形式反厄米；落在 su(3) 這一步帶著「無跡」假設 |
+
+### 立方體當格點
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `LatticeGauge` | `plaquette_gaugeAct`、`trace_plaquette_gaugeAct`、`pureGauge_isFlat`、`isFlat_gaugeAct` | 小方塊和樂隨規範共軛，跡不變；純規範聯絡平坦；平坦性是規範不變的 |
+| `LatticeNonFlat` | `cubeConn_not_flat`、`cubeConn_not_pureGauge`、`Prot_Sflip_ne` | 用 P 和 S = diag(1, −1, −1) 做的常數聯絡不平坦，在任何規範下都不是純規範 |
+| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用 = 32 |
+| `LinkFromD`、`ExpStage1`、`ExpStage2` | `DmatM_antiHermitian`、`DmatM_cube_eq`、`exp_theta_DmatM` | D 反厄米、D³ = −3D；exp(θD) = P，θ = 2π/(3√3) |
+
+### 檢驗、否定與帳本（多數建在 `Cube` 上；`Anomalies` 不 import 專案其他檔）
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `Hexagon` | `hex_candidate_differs` | 一個無因次候選值在立方體上是 216、在六邊形上是 48，所以它只屬於立方體 |
+| `ClosedWalks` | `kurtosis_is_seven_thirds`、`dimension_unique` | 閉路徑計數給出峰度 7/3；由此反推的維度唯一是 3 |
+| `Flavour` | `every_admissible_matrix_is_nonblock`、`ckm_dataset_decisively_nonblock` | 落在實驗下界以上的每一個 CKM 量值矩陣都不是區塊對角 |
+| `CubeFlavourNoGo` | `S4_commutant_scalar`、`invariant_forces_degeneracy` | 在立方體自己的 S₄（三維不可約表示）下不變的質量矩陣只能是純量，三代質量全部相同（no-go） |
+| `Rejected` | `candidate_has_weight_two`、`chirality_from_phases_rejected`、`ledger_size` | 記下被否決的候選與原因，例如某個有因次比值有權重 2、不是尺度不變 |
+| `Anomalies` | `all_anomalies_vanish`、`two_plus_one_forced` | 指定的費米子表反常全消；反常條件逼出「兩族一邊、一族另一邊」 |
+| `AnomalyLedger` | `xQ_spectrum_unique`、`family_split_unique`、`anomalies_all_vanish`、`colour_vector_like`、`xCubed_by_family` | X_Q 的譜被逼成 (−1/3, −1/3, 2/3)；2 + 1 是唯一無反常的分法；15 個場的六項反常全為零 |
+
+### 易經支線（建在 `Cube` 上）
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `YouNian` | `dy_is_xor`、`auspicious_subgroup`、`dyCycle_is_hamiltonian`、`D_not_group_hom` | 遊年表就是 (ℤ₂)³ 的 XOR 乘法表；吉方是指數 2 的子群；遊年星序是立方體上的漢米爾頓圈；D 會破壞這個群結構 |
+| `YouNianGray`、`YouNianThreeSystems` | `dyTable_eq_grayRank`、`phi_order_four`、`dimu_is_tianfu_reversed` | 遊年順序是格雷碼；三套遊年系統彼此是反轉或鏡像 |
+| `Hexagram`、`Hexagram64` | `auspicious_hexagram_subgroup`、`thirtysix_palaces`、`degree_six` | 32 個吉卦構成指數 2 的子群；56 個非自綜卦加 8 個自綜卦得 36 宮 |
+| `JingFang` | `kernel_eq_pureHex`、`all64_covers`、`step_gui_hun` | 京房八宮：δ 的核恰好是八個純卦；八宮排列恰好走遍 64 卦；遊魂到歸魂那一步一次變三爻 |
+
+### 獨立模組（不 import 專案其他檔）
+
+| 模組 | 代表定理 | 白話陳述 |
+| --- | --- | --- |
+| `CG/Convention`、`Fundamental` | `eps_cyclic`、`anti_is_3bar_offdiag`、`completeness` | ε 張量的約定；反對稱組合按 3̄ 變換；3 ⊗ 3 完備分解 |
+| `CG/Baryon`、`Meson` | `completeness3`、`sing_invariant_offdiag`、`meson_completeness`、`oct_invariant` | 3 ⊗ 3 ⊗ 3 = 10 ⊕ 8_S ⊕ 8_A ⊕ 1；3 ⊗ 3̄ = 8 ⊕ 1，單態不變 |
+| `CG/Gluons` | `no_ninth_gluon`、`gluon_completeness`、`colour_unbroken` | 單位矩陣不是無跡的，所以只有 8 個膠子；色對稱精確不破 |
+| `CG/BCJ`、`NonlinearColour` | `jacobi`、`colour_structures_two`、`f3_identity_decouples`、`quartic_is_glued` | 雅可比恆等式；四膠子色因子是兩個三膠子頂點黏起來；色單態方向和每個膠子頂點脫鉤 |
+| `CG/ColourFactors` | `fundamental_casimir`、`adjoint_casimir`、`b0_positive_iff` | C_F、C_A、T_F 的值，β₀ > 0 ⟺ n_f ≤ 16 |
+| `CG/SpringRing`、`HuckelRing` | `broken_mode_split`、`degenerate_iff_beta_zero` | 三環彈簧：簡併的本徵值 3 在微擾下線性分裂成 3 和 3 + 2e；休克爾環的類比 |
+| `CG/LatticeLaplacian` | `laplacian_eigen`、`spectrum_multiplicities` | 立方體圖 Q₃ 的拉普拉斯本徵值 0、2、4、6，重數 1、3、3、1 |
+| `DaguaCube` | `pub_matches`、`he_shi`、`yuan_parity`、`shells`、`circ_opposite`、`compl_exactly_512`、`xor_layers`、`zong_not_xor` | 卦運 = N(上卦 XOR 下卦) 與公開分運表 64 卦全符；合十、上下元 = 奇偶；與對角子群互補的子空間恰好 512 個；只有 XOR 乾把 3 與 3̄ 整層互換；綜卦不是 XOR |
+| `CubeS4` | `respects_cuo`、`act_hom`、`act_injective`、`act_onto_S4`、`act_onto_A4`、`iso_summary` | 群作用在四條體對角線上：⟨P, X⟩ 一一對應 12 個偶置換（≅ A₄），⟨P, X, T⟩ 一一對應全部 24 個置換（≅ S₄），不用到群的分類定理 |
+| `PhysicsInputs` | `physical_ledger` | 把 8 條物理公理收成一張帳本（下一節） |
+
+## 附錄 C：公理稽核與主張邊界明細
+
+所有數學定理只依賴 Lean 的三個標準公理 `propext`、`Classical.choice`、`Quot.sound`；專案自己宣告的 11 條 `axiom` 只有 `physical_ledger` 這一條帳本定理用到，而且只用到其中 8 條。
+
+- **沒有的東西**：原始碼裡沒有可執行的 `sorry`、`admit`、`native_decide`（以 grep 查過，出現的都是註解）。根目錄的 `ProbeExp*.lean` 是除錯用檔，根檔特意不 import 它們。
+- **更少公理的部分**：只用 Lean 核心的檔（`Core`、`RGBridge`、`CG/*`、`DaguaCube`、`CubeS4` 等）全部用 `decide`、`omega` 在核心裡跑完。`CheckAll.lean` 的說明寫 CG 層最多用到 `propext`、`Quot.sound`，`DaguaCube.lean` 的說明寫它只用到 `propext`。
+- **條件版定理**：`mc_mem` 把「Maurer–Cartan 形式無跡」當結構裡的一個欄位（`G.traceless`）帶著走，不是公理，但也還沒證。
+
+### 11 條物理公理
+
+| 公理 | 檔案 | 內容 | 被誰用到 |
+| --- | --- | --- | --- |
+| `pi_holonomy` | `PhysicsInputs` | 所選面的和樂是 π（幾何量子化） | `physical_ledger` |
+| `flavor_dictionary` | `PhysicsInputs` | 所選模式對應物理味 | `physical_ledger` |
+| `born_rule` | `PhysicsInputs` | 機率 = 振幅的模平方 | `physical_ledger` |
+| `p_wave_phase_space` | `PhysicsInputs` | 相關分寬度帶 p³ 因子 | `physical_ledger` |
+| `chirality` | `PhysicsInputs` | 洛侖茲手徵存在，味三重態放在左手場（`cube_index_zero` 證明它推不出來） | `physical_ledger` |
+| `color_factor` | `PhysicsInputs` | SU(3)_c 色因子是另外的輸入；立方體只給一個 A₂ | `physical_ledger` |
+| `weak_direction` | `PhysicsInputs` | 從三個等價的 A₁ 子系統選一個當弱方向（S₃ 破成 ℤ₂） | `physical_ledger` |
+| `discretization` | `PhysicsInputs` | 從繞軸的連續旋轉選出 120°、也就是選立方體八個角 | `physical_ledger` |
+| `family_dictionary` | `AnomalyLedger` | 立方體三個座標方向讀成三族費米子 | 沒有 |
+| `chirality_dictionary` | `AnomalyLedger` | Γ□ = P₂ − P₁ 的正負號選 3_L 或 3̄_L | 沒有 |
+| `center_phase_dictionary` | `AnomalyLedger` | 兩個重合中心的相對相位留成 U(1)_X | 沒有 |
+
+`physical_ledger` 只是把 8 條公理用「且」接起來的帳本，讓 `#print axioms` 一次列出它們；公理的型別都是不透明的 `Prop`，沒有任何數學內容可以從它們推出來。`AnomalyLedger` 的 3 條沒有被任何定理用到。037cfbe 也把 `CheckAll.lean` 開頭的說明改對了：只有 `physical_ledger` 依賴 `PhysicsInputs` 的 8 條，`AnomalyLedger` 的 3 條（合計 11 條宣告）不應出現在任何一行。
+
+### README 的 claim boundary
+
+README 的「Exact claim boundary」把主張分成三類。
+
+**機器驗證過的（11 項）**
+
+1. 原本的整數 D 原封不動搬進高斯整數格點。
+2. 3×3 反厄米無跡複矩陣的實向量空間和八個實座標線性等價。
+3. 交換子在這個空間裡封閉。
+4. 它的元素取指數是特殊么正矩陣。
+5. 宣告的有限帶號置換作用保持括號。
+6. 指定的反常表和 CKM 表滿足編碼的整數主張。
+7. exp : su(3) → SU(3) 無條件滿射，所需的么正譜定理是在這裡證的，不是假設的。
+8. 立方體六個非軸頂點在「各是對應生成元的伴隨特徵值」的意義下就是 A₂ 的六個根。
+9. 場強對常數規範變換共變；局部規範變換的 Maurer–Cartan 形式反厄米。
+10. 立方體當格點時：和樂隨規範共軛、純規範聯絡平坦，並且有一個用立方體自己對稱建的、在任何規範下都不平坦的聯絡。
+11. 這個聯絡的 Wilson 作用是 32，是規範不變的實數，換框架也降不下來。
+
+**條件性或尚未形式化的（8 項）**：見正文「未完成與開放的部分」。
+
+**只是物理字典、不是定理的：可證的部分與只能靠實驗的部分**
+
+README 列的四條物理字典，每一條都拆成兩半：左欄是 Lean 已經證了的數學，右欄是「這個數學物件就是現實裡的那個東西」的對應，只能由實驗檢驗。
+
+| 可證的數學核心（Lean 已證） | 只能由實驗檢驗的物理對應 |
+| --- | --- |
+| 六個非軸頂點經 D 送到 A₂ 的六個根，而且正是對應生成元的伴隨特徵值（`RootMatch.adjoint_eigenvalue_is_root`）；乾、坤兩個軸頂點被送到零向量，配的生成元也是零矩陣（`rootOf_axis`、`genOf`）。`Weights` 把八重態的權寫成六個根加兩次零權（`tensor_cube_decomposition`、`octet_roots_eq_cube_roots`）。沒有定理把乾、坤各自配到一個 Cartan 生成元，只有 `LatticeGauge` 的註解說乾坤軸「挑出一個 Cartan 方向」。 | **八個頂點 = 八個膠子**：頂點是幾何點，膠子是實驗裡的粒子，兩者相等是詮釋。 |
+| `SU3` 在 Lean 裡直接定義成 Mathlib 的 `specialUnitaryGroup (Fin 3) ℂ`（`SU3Group`）；由 D 建出的 su(3) 是 8 維實李代數（`finrank_su3R`），取指數打滿 SU(3)（`expSU3_surjective`）。 | **這個 SU(3) = 自然界的色群**：要靠實驗，例如強子都是色單態、R 比值裡的色數 3。`PhysicsInputs` 的 `color_factor` 另外寫明：立方體只給一個 A₂，色群 SU(3)_c 是另外加的輸入。 |
+| 條件句：取定 331 型模型的候選費米子內容後，五項規範反常和重力反常都等於零（`Anomalies.all_anomalies_vanish`）；X_Q 的譜被逼成 (−1/3, −1/3, 2/3)（`xQ_spectrum_unique`）；6n_Q + 2n_L = 12 只有兩組解（`family_split_unique`）。反方向也證了：立方體上跳躍算子的指標是 0，任何相位都做不出手徵（`Cube.cube_index_zero`）。 | **洛侖茲手徵、弱方向、粒子指派、331 模型的 β**：建模選擇。手徵由 `chirality` 公理放進來；弱方向由 `weak_direction`，它的說明寫三個 A₁ 子系統幾何上等價，挑哪一個不由立方體決定；粒子指派由 `flavor_dictionary` 和 `AnomalyLedger` 的三條字典公理。`Anomalies` 自己註明，反常相消只對手徵理論有約束，所以這些定理以手徵輸入為前提。 |
+| 公式之間的關係：C_A/T_F = 6（`RGBridge.CA_over_TF_eq`）、3β₀ = 33 − 2n_f（`beta0Times3_formula`）、漸近自由恰好在 n_f ≤ 16（`asymptotic_freedom_iff`）；代入輸入後的算術，例如 g_s(M_Z)² > 1（`DimensionlessComparison.gS_MZ_central_sq_gt_one`）。 | **量到的耦合常數、質量、尺度設定**：α_s(M_Z) = 0.118 這類數是代入的實驗中心值；有因次的數至少要一個外部尺度。 |
+
+右欄這一層本來就不能在 Lean 裡證明：它們不是數學命題，而是在說數學物件和實驗世界的對應，Lean 只能證數學物件之間的關係。專案的處理方式是把這些對應宣告成型別不透明的公理（`PhysicsInputs` 的 8 條只進 `physical_ledger` 這本帳，`AnomalyLedger` 的 3 條沒有定理用到），再用 README 的 claim boundary 寫明界線；左欄則全部機器驗證，只依賴 Lean 的三個標準公理。
+
+README 另外強調：有限組合結構只能給無因次比值，任何有因次的數都至少要一個外部尺度。`DimensionlessComparison` 裡 g_s(M_Z) ≈ 1.2177 是代入的 PDG 校準值，不是立方體的定理。
+
+來源：專案的 [README](../README.md)、[`CheckAll.lean`](../CheckAll.lean) 與 [`CubeToSU3/`](../CubeToSU3/) 底下各模組原始碼（commit 037cfbe）。
