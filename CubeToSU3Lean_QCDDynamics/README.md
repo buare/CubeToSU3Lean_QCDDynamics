@@ -81,6 +81,34 @@ main line yet**:
 - A finite combinatorial structure can only produce dimensionless ratios;
   every dimensionful number requires at least one external scale.
 
+## Axiom footprint
+
+Every mathematical result in this project depends on exactly three axioms:
+
+```text
+propext, Classical.choice, Quot.sound
+```
+
+These are Lean's standard axioms; they are what Mathlib itself rests on.  In
+particular the project contains
+
+- no `sorry` and no `admit`,
+- no `native_decide`, hence no `Lean.ofReduceBool` — every finite computation
+  is run by the kernel, not by compiled code,
+- and **no custom axiom inside any mathematical proof**.
+
+Eleven `axiom` declarations do exist, in `PhysicsInputs.lean` (eight) and
+`AnomalyLedger.lean` (three).  They record the external physical dictionary,
+and no mathematical theorem uses any of them.  This is not a claim to be taken
+on trust: run `lake env lean CubeToSU3/Check.lean` (or `lake env lean CheckAll.lean`)
+and read the `#print axioms` output.
+
+## Toolchain
+
+- Lean `v4.16.0`
+- Mathlib `v4.16.0`
+- Exact dependency revisions are pinned in `lake-manifest.json`.
+
 ## Building
 
 Requirements: <!-- TODO --> Lean `v4.X.X` (see `lean-toolchain`), Mathlib at the
@@ -91,7 +119,13 @@ git clone <!-- TODO: repository URL -->
 cd CubeToSU3
 lake exe cache get   # download prebuilt Mathlib
 lake build
+lake env lean CubeToSU3/Check.lean   # axiom audit of headline results
+lake env lean CheckAll.lean          # axiom audit of the newer modules
 ```
+
+Do not certify a build by filtering for selected success lines. Read the full
+output and first confirm that the command exit code is zero and no `error:`
+line occurred.
 
 ## Checking axioms
 
@@ -122,6 +156,145 @@ Every main theorem depends only on Lean's standard axioms
 | `PhysicsInputs.lean` | explicitly labelled external inputs |
 | `Rejected.lean` | rejected candidates and why |
 | `Check.lean` | top-level checks |
+
+## Module map
+
+Modules added or extended since the first release (the table in
+*Repository layout* above lists the original core):
+
+| Module | Content |
+|---|---|
+| `QianKunAxis.lean`, `RootMatch.lean` | projection along the 乾-坤 diagonal; the six non-axis vertices, carried by `D`, are the six roots of `A₂` |
+| `Weights.lean`, `WeightFlow.lean` | weight diagram of `3 ⊗ 3 ⊗ 3`; the naive flow `dv/dt = D v` on weights and roots |
+| `SU3SpectralStage1.lean` … `SU3SpectralStage5.lean` | build the unitary spectral theorem (Cayley transform) that `SU3Surjectivity` used to assume, so `expSU3_surjective` is unconditional |
+| `GaugeGlobal.lean`, `GaugeLocal.lean` | covariance of the field strength under constant gauge transformations; the Maurer–Cartan form of a local one |
+| `LatticeGauge.lean`, `LatticeNonFlat.lean`, `WilsonAction.lean` | lattice gauge theory on the cube, a connection flat in no frame, and its Wilson action (`32`) |
+| `AnomalyLedger.lean`, `DimensionlessComparison.lean` | anomaly arithmetic for the declared fermion table; dimensionless versus physically calibrated parameters |
+| `CG/NonlinearColour.lean`, `CG/ColourFactors.lean` | colour structure of the three- and four-gluon vertices; `C_F`, `C_A`, `T_F` and the sign of `b₀` (integer arithmetic, Lean core only) |
+| `CG/LatticeLaplacian.lean` | spectrum of the graph Laplacian of the cube `Q₃`, eigenvalues `0, 2, 4, 6` with multiplicities `1, 3, 3, 1` |
+| `RGBridge.lean` | from the eight `Core` matrices to the one-loop running law: `C_A / T_F = 6`, `C_A / C_F = 9/4`, `3 β₀ = 33 − 2 n_f`, and linearity of `1/y` in the flow variable |
+| `DaguaCube.lean` | 玄空大卦 and the 先天 circle as finite-geometry theorems on `(Z/2)³ × (Z/2)³`, Lean core only |
+| `CubeS4.lean` | `⟨P, X⟩ ≅ A₄` and `⟨P, X, T⟩ ≅ S₄` as explicit isomorphisms on the four body diagonals, Lean core only |
+| `CheckAll.lean` | `#print axioms` for every theorem of the newer modules; run with `lake env lean CheckAll.lean` |
+
+`CubeToSU3.lean` imports every shipped module except `CubeToSU3.Check` (it
+imports the root) and the diagnostic `CubeToSU3.ProbeExp`.
+
+## Exact claim boundary
+
+### Machine checked
+
+1. The original integer `D` is carried unchanged into the Gaussian lattice.
+2. The full real vector space of anti-Hermitian traceless complex 3×3 matrices
+   is linearly equivalent to eight real coordinates.
+3. The commutator closes in this carrier.
+4. Exponentials of its elements are special unitary.
+5. The declared finite signed-permutation action preserves the bracket.
+6. The specified anomaly and CKM tables satisfy the encoded integer claims.
+7. `exp : su(3) → SU(3)` is surjective, **unconditionally**; the unitary
+   spectral theorem needed for it is built here, not assumed.
+8. The six non-axis vertices of the cube, carried by `D`, are the six roots of
+   `A₂`, in the structural sense that each is the adjoint eigenvalue of the
+   matching generator.
+9. Gauge covariance of the field strength under constant gauge transformations,
+   and the anti-Hermiticity of the Maurer–Cartan form under local ones.
+10. On the cube as a lattice: plaquette holonomy is conjugated by gauge
+    transformations, pure-gauge connections are flat, and there exists an
+    explicit connection built from the cube's own symmetries that is flat in
+    no frame.
+11. The Wilson action of that connection is `32`, a gauge-invariant real
+    number that no choice of frame can lower.
+
+### Conditional or not yet formalised
+
+1. `ℚ³ = ker D ⊕ im D` with dimensions `1+2`: Core proves the integral
+   kernel/image/intersection facts, not this rational direct-sum theorem.
+2. Identification of the hand-built signed-permutation group with a formal
+   `A₂` root-system in Mathlib's sense.  `RootMatch.lean` proves the six
+   vertices are the six roots and that the axis stabiliser acts as the Weyl
+   group does; it does not connect to Mathlib's root-system API.
+3. Tracelessness of the Maurer–Cartan form of a local gauge transformation.
+   It follows from `det g = 1` by Jacobi's formula, and Mathlib `v4.16.0` has
+   no derivative of the determinant at all — `Matrix.det` appears nowhere in
+   `Mathlib/Analysis/Calculus/`.  Carried as an explicit hypothesis, in the
+   same way `UnitarySpectralTheorem3` was carried before it was discharged.
+4. Local (base-dependent) gauge covariance of the field strength.  The
+   homogeneous part is `GaugeGlobal`; what remains is the cancellation of the
+   inhomogeneous residue against the Maurer–Cartan term.
+5. A smooth-manifold `LieGroup` instance for `SU(3)`.
+6. The flavour alignment theorem connecting `[P₁,H_u]=[P₁,H_d]=0` to a
+   block CKM matrix.
+7. Experimental provenance and uncertainty modelling for every CKM bound.
+8. An action functional and a variational derivation of the Yang–Mills
+   equations.  The equations are currently written down as residuals, not
+   derived from a spacetime-integrated action.
+
+### Physical dictionary, not a theorem
+
+- eight cube vertices `=` eight gluons;
+- this candidate `SU(3)` `=` the physical colour group;
+- Lorentz chirality, weak direction, particle assignments and 331 parameter
+  `β`;
+- measured couplings, masses and scale setting.
+
+## QCD scope
+
+`QCDKinematics.lean` remains the unit-normalised kinematic layer.
+`QCDDynamics.lean` adds explicit `g_s`, colour--spin quark fields, Dirac and
+Yang--Mills residual equations, and initial/boundary data.
+
+The gauge modules have since supplied part of what that layer was missing.
+`GaugeGlobal` proves covariance of the field strength under constant gauge
+transformations, and `GaugeLocal` constructs the Maurer–Cartan form that the
+local transformation law needs.  Local covariance itself is not yet proved.
+
+What is still absent: a principal bundle, a Minkowski metric, Clifford
+relations on the gamma matrices (`DiracEquation` currently accepts *any* four
+matrices), a variational proof deriving the equations from a
+spacetime-integrated action, Grassmann fields, gauge fixing and ghosts,
+quantisation, renormalisation, confinement and hadron spectroscopy.
+
+A note on why the continuum side stops where it does.  `Spacetime` is
+`Fin 4 → ℝ`, which is contractible, and over a contractible base every
+principal bundle is trivial — no construction there can produce a non-zero
+Chern class.  Mathlib has no principal bundles and no characteristic classes,
+so that route is closed.  The lattice route is not, which is why
+`LatticeGauge` and `LatticeNonFlat` exist: on a lattice, holonomy is a finite
+product of group elements and non-triviality is a decidable statement.
+
+## Dimensionless-versus-physical gap
+
+The comparison in `DimensionlessComparison.lean` makes the boundary exact.
+
+1. The finite algebra supplies a dimensionless direction
+   `adDVec : R^8 -> R^8` and unit-normalised commutator structure.
+2. Multiplying the isolated homogeneous ODE by one nonzero `kappa` only sets
+   the clock: `kappa^-1 • calibratedRHS kappa c = naiveRHS c`.
+3. In QCD, `g_s` is not merely that clock. It changes the relative coefficient
+   of `dA` and `[A,A]`:
+
+   `F_g - F_1 = (g_s - 1) [A_mu,A_nu]`.
+
+4. The PDG 2025 input `alpha_s(M_Z^2)=0.1180 +/- 0.0009` corresponds to
+   `g_s(M_Z) ~= 1.2177`, not the hidden unit value.  The non-abelian amplitude
+   coefficient is therefore about 21.8% above the toy normalisation at that
+   reference scale.  This number is an inserted experimental calibration, not
+   a theorem of the cube.
+5. A unique physical solution additionally needs quark masses, gamma/metric
+   conventions, sources or coupled quark currents, and initial/boundary data.
+   Quantum predictions further need renormalisation and a state/observable
+   prescription.
+
+The scientifically correct workflow is therefore:
+
+```text
+finite structure → candidate su(3) → declared physical dictionary
+                 → insert measured inputs → derive other observables
+                 → compare with experiment → accept, constrain, or reject
+```
+
+This permits genuine interaction with experimental data without pretending
+that a successful comparison retrospectively proves the physical dictionary.
 
 ## Citation
 

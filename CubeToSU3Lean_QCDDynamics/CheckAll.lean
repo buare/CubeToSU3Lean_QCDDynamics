@@ -1,0 +1,204 @@
+import CubeToSU3
+
+/-!
+# Headline audit
+
+Run from the project root after `lake build`:
+
+    lake env lean CheckAll.lean
+
+Each line prints the axioms a headline theorem depends on.  Expected:
+mathematical theorems depend on at most `propext`, `Classical.choice`,
+`Quot.sound` (the integer CG layer on at most `propext`, `Quot.sound`);
+only `physical_ledger` depends on the eleven declared physical inputs.
+No line should mention `sorryAx`.
+-/
+
+-- 主幹:群代數 → su(3) → SU(3)
+#print axioms CubeToSU3.D_is_cross
+#print axioms CubeToSU3.Continuous.expSU3_surjective
+#print axioms CubeToSU3.Continuous.expSU3_surjective_of_unitarySpectralTheorem3
+
+-- 連結變數 = exp(θD)
+#print axioms CubeToSU3.Lattice.PmatM_add_PmatM
+#print axioms CubeToSU3.Lattice.DmatM_conj
+#print axioms CubeToSU3.Lattice.exp_theta_DmatM
+
+-- 根與權
+#print axioms CubeToSU3.Root.rootOf_injective_off_axis
+
+-- 動力學與校準
+#print axioms CubeToSU3.QCD.fieldStrengthG_sub_naive
+#print axioms CubeToSU3.Calibration.gS_MZ_central_sq_gt_one
+#print axioms CubeToSU3.Calibration.recover_naiveRHS
+
+-- CG 層
+#print axioms CubeToSU3.CG.completeness
+#print axioms CubeToSU3.CG.meson_completeness
+#print axioms CubeToSU3.CG.completeness3
+#print axioms CubeToSU3.CG.bcj
+#print axioms CubeToSU3.CG.colour_structures_two
+#print axioms CubeToSU3.CG.commutes_iff_circulant
+#print axioms CubeToSU3.CG.broken_mode_split
+#print axioms CubeToSU3.CG.Hb_sym_sector
+#print axioms CubeToSU3.CG.gluon_completeness
+#print axioms CubeToSU3.CG.mass_decomposition
+#print axioms CubeToSU3.CG.isospin_survives
+
+-- 手性不由有限核心決定;物理輸入帳本
+#print axioms CubeToSU3.cube_index_zero
+#print axioms CubeToSU3.PhysicsInputs.physical_ledger
+
+-- Δ_nonlinear:膠子自作用的色結構
+#print axioms CubeToSU3.CG.f3_identity_decouples
+#print axioms CubeToSU3.CG.quartic_is_glued
+#print axioms CubeToSU3.CG.glued_bcj
+
+-- Δ_spacetime^cube:格點拉普拉斯
+#print axioms CubeToSU3.CG.Lattice3.laplacian_eigen
+#print axioms CubeToSU3.CG.Lattice3.spectrum_multiplicities
+-- 色因子與 b₀
+#print axioms CubeToSU3.CG.fundamental_casimir
+#print axioms CubeToSU3.CG.adjoint_casimir
+#print axioms CubeToSU3.CG.b0_positive_iff
+
+-- WeightFlow / RGBridge (added): every theorem in both files
+#print axioms CubeToSU3.WeightFlow.D_eq_P_sub_P2
+#print axioms CubeToSU3.WeightFlow.P_cube
+#print axioms CubeToSU3.WeightFlow.D_root_expansion
+#print axioms CubeToSU3.WeightFlow.D_eq_cross
+#print axioms CubeToSU3.WeightFlow.D_kills_n
+#print axioms CubeToSU3.WeightFlow.D_e0
+#print axioms CubeToSU3.WeightFlow.D_e1
+#print axioms CubeToSU3.WeightFlow.D_e2
+#print axioms CubeToSU3.WeightFlow.plane_P_from_D
+#print axioms CubeToSU3.WeightFlow.P_comm_D
+#print axioms CubeToSU3.WeightFlow.swap_anticomm_D
+#print axioms CubeToSU3.WeightFlow.swap_not_comm_D
+#print axioms CubeToSU3.WeightFlow.R_sq_eq_P
+#print axioms CubeToSU3.WeightFlow.R_cube_neg
+#print axioms CubeToSU3.WeightFlow.R_comm_D
+#print axioms CubeToSU3.WeightFlow.w_zero_sum
+#print axioms CubeToSU3.WeightFlow.w_axis
+#print axioms CubeToSU3.WeightFlow.comp_weight
+#print axioms CubeToSU3.WeightFlow.w_one_yang
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_zhen
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_kan
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_gen
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_xun
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_li
+#print axioms CubeToSU3.WeightFlow.D_weight_is_root_dui
+#print axioms CubeToSU3.WeightFlow.D_norm_ratio
+#print axioms CubeToSU3.WeightFlow.petrie_is_R
+#print axioms CubeToSU3.WeightFlow.petrie_one_line
+#print axioms CubeToSU3.WeightFlow.petrie_alternates
+#print axioms CubeToSU3.WeightFlow.petrie_two_is_P
+#print axioms CubeToSU3.WeightFlow.petrie_three_is_comp
+#print axioms CubeToSU3.WeightFlow.petrie_period_six
+#print axioms CubeToSU3.RGBridge.basis_length
+#print axioms CubeToSU3.RGBridge.coords_basis
+#print axioms CubeToSU3.RGBridge.killing_eq_six_trace
+#print axioms CubeToSU3.RGBridge.CA_over_TF_eq
+#print axioms CubeToSU3.RGBridge.trace_gram
+#print axioms CubeToSU3.RGBridge.casimir_fund
+#print axioms CubeToSU3.RGBridge.CF_over_TF_times3_eq
+#print axioms CubeToSU3.RGBridge.CA_over_CF
+#print axioms CubeToSU3.RGBridge.casimir_trace_consistency
+#print axioms CubeToSU3.RGBridge.CA_eq
+#print axioms CubeToSU3.RGBridge.CA_over_TF_even
+#print axioms CubeToSU3.RGBridge.beta0Times3_formula
+#print axioms CubeToSU3.RGBridge.beta0_table
+#print axioms CubeToSU3.RGBridge.asymptotic_freedom_iff
+#print axioms CubeToSU3.RGBridge.beta0_distinguishes_N
+#print axioms CubeToSU3.RGBridge.N_sq_zero
+#print axioms CubeToSU3.RGBridge.shear_eq_exp
+#print axioms CubeToSU3.RGBridge.shear_add
+#print axioms CubeToSU3.RGBridge.shear_zero
+#print axioms CubeToSU3.RGBridge.shear_inverse
+#print axioms CubeToSU3.RGBridge.shear_inverse_linear
+#print axioms CubeToSU3.RGBridge.shear_arithmetic
+#print axioms CubeToSU3.RGBridge.landau_pole
+#print axioms CubeToSU3.RGBridge.no_running_iff
+
+-- DaguaCube / CubeS4 (added): every theorem in both files; Lean core only
+-- DaguaCube: 64 theorems
+#print axioms CubeToSU3.Dagua.pub_complete
+#print axioms CubeToSU3.Dagua.pub_matches
+#print axioms CubeToSU3.Dagua.T_involution
+#print axioms CubeToSU3.Dagua.fiber_param
+#print axioms CubeToSU3.Dagua.diag_invariant
+#print axioms CubeToSU3.Dagua.pure_is_yun1
+#print axioms CubeToSU3.Dagua.N_closed
+#print axioms CubeToSU3.Dagua.he_shi
+#print axioms CubeToSU3.Dagua.he_shengcheng
+#print axioms CubeToSU3.Dagua.he_wu
+#print axioms CubeToSU3.Dagua.he_klein
+#print axioms CubeToSU3.Dagua.yuan_parity
+#print axioms CubeToSU3.Dagua.yuan_parity_hex
+#print axioms CubeToSU3.Dagua.N_not_symmetric
+#print axioms CubeToSU3.Dagua.shells
+#print axioms CubeToSU3.Dagua.parents
+#print axioms CubeToSU3.Dagua.one_flip_adjacent
+#print axioms CubeToSU3.Dagua.same_yun_even
+#print axioms CubeToSU3.Dagua.box_axes
+#print axioms CubeToSU3.Dagua.octant_is_upper
+#print axioms CubeToSU3.Dagua.lambda2_distinct
+#print axioms CubeToSU3.Dagua.lambda1_27
+#print axioms CubeToSU3.Dagua.yun9_center
+#print axioms CubeToSU3.Dagua.circ_ends
+#print axioms CubeToSU3.Dagua.circ_opposite
+#print axioms CubeToSU3.Dagua.circ_sectors
+#print axioms CubeToSU3.Dagua.circ_each_once
+#print axioms CubeToSU3.Dagua.circ_steps
+#print axioms CubeToSU3.Dagua.parity_is_w1
+#print axioms CubeToSU3.Dagua.yuan_charge_sign
+#print axioms CubeToSU3.Dagua.mass_pair_crosses
+#print axioms CubeToSU3.Dagua.outer_flip_charge
+#print axioms CubeToSU3.Dagua.inner_flip_charge
+#print axioms CubeToSU3.Dagua.transversal
+#print axioms CubeToSU3.Dagua.mv_linear
+#print axioms CubeToSU3.Dagua.K_meets_diag_trivially
+#print axioms CubeToSU3.Dagua.elem_mem
+#print axioms CubeToSU3.Dagua.upper_lower_in_family
+#print axioms CubeToSU3.Dagua.elem_recover
+#print axioms CubeToSU3.Dagua.decode_mv
+#print axioms CubeToSU3.Dagua.mv_injective
+#print axioms CubeToSU3.Dagua.K_injective
+#print axioms CubeToSU3.Dagua.elem_comb
+#print axioms CubeToSU3.Dagua.xo_self
+#print axioms CubeToSU3.Dagua.xo_zero_eq
+#print axioms CubeToSU3.Dagua.diff_of_span
+#print axioms CubeToSU3.Dagua.swap_mid
+#print axioms CubeToSU3.Dagua.eq_of_diff
+#print axioms CubeToSU3.Dagua.IsCompl.zero
+#print axioms CubeToSU3.Dagua.IsCompl.sel
+#print axioms CubeToSU3.Dagua.IsCompl.pxo
+#print axioms CubeToSU3.Dagua.compl_is_K
+#print axioms CubeToSU3.Dagua.memK_iff
+#print axioms CubeToSU3.Dagua.xo_four
+#print axioms CubeToSU3.Dagua.span_aux
+#print axioms CubeToSU3.Dagua.mv_zero
+#print axioms CubeToSU3.Dagua.xo_back
+#print axioms CubeToSU3.Dagua.K_is_compl
+#print axioms CubeToSU3.Dagua.compl_exactly_512
+#print axioms CubeToSU3.Dagua.xor_involution
+#print axioms CubeToSU3.Dagua.xor_conj_trivial
+#print axioms CubeToSU3.Dagua.xor_layers
+#print axioms CubeToSU3.Dagua.conj_by_swap
+#print axioms CubeToSU3.Dagua.zong_not_xor
+-- CubeS4: 15 theorems
+#print axioms CubeToSU3.CubeS4.P_def
+#print axioms CubeToSU3.CubeS4.X_def
+#print axioms CubeToSU3.CubeS4.T_def
+#print axioms CubeToSU3.CubeS4.GA_words
+#print axioms CubeToSU3.CubeS4.G24_words
+#print axioms CubeToSU3.CubeS4.GA_closed
+#print axioms CubeToSU3.CubeS4.G24_closed
+#print axioms CubeToSU3.CubeS4.GA_sub
+#print axioms CubeToSU3.CubeS4.order_dist
+#print axioms CubeToSU3.CubeS4.respects_cuo
+#print axioms CubeToSU3.CubeS4.act_hom
+#print axioms CubeToSU3.CubeS4.act_injective
+#print axioms CubeToSU3.CubeS4.act_onto_S4
+#print axioms CubeToSU3.CubeS4.act_onto_A4
+#print axioms CubeToSU3.CubeS4.iso_summary
