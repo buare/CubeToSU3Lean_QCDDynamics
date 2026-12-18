@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata below."
+type: software
+title: "CubeToSU3Lean_QCDDynamics: From a Schrödinger form of the point group on the cube to SU(3)"
+abstract: >-
+  A Lean 4 formalization of how the eight vertices of the unit cube,
+  read as quantum basis states, lead to a fully machine-checked
+  construction of the Lie algebra su(3), the group SU(3), its
+  representations and an SU(3) lattice gauge field on the cube.
+  Physical identifications are stated as explicit axioms, not theorems.
+authors:
+  - family-names: "Chen"
+    given-names: "Chi-Tsung"
+    alias: "buare"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+doi: "10.5281/zenodo.22878861"
+repository-code: "https://github.com/buare/CubeToSU3Lean_QCDDynamics"
+license: Apache-2.0
+version: "1.1.0"
+date-released: "2026-12-18"
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - SU(3)
+  - Lie algebra
+  - cube
+  - I Ching
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.22878861"
+    description: "Zenodo concept DOI: always resolves to the latest version"
