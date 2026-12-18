@@ -35,6 +35,8 @@ import CubeToSU3.LatticeNonFlat
 import CubeToSU3.PhysicsInputs
 import CubeToSU3.Rejected
 import CubeToSU3.RootMatch
+import CubeToSU3.CubeInD
+import CubeToSU3.CubeQubits
 import CubeToSU3.SU3Surjectivity
 import CubeToSU3.SU3SpectralStage1
 import CubeToSU3.SU3SpectralStage2
@@ -59,6 +61,7 @@ import CubeToSU3.Weights
 import CubeToSU3.DaguaCube
 import CubeToSU3.CubeS4
 import CubeToSU3.WeylS4
+import CubeToSU3.CubeInDSpectrum
 
 /-!
 # CubeToSU3 complete import root

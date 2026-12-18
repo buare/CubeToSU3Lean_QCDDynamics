@@ -9,12 +9,27 @@
 這個 repo 用 Lean 4 機器驗證一條已知的數學鏈，可以照起承轉合來讀：起於一個 3×3 整數矩陣 D = P − P²；承於把 D 一路搬成李代數 su(3) 和李群 SU(3)；轉在三處（D 取指數回到立方體的旋轉 P、立方體六個頂點正是 A₂ 的根、立方體的對稱正是 S₄）；合於立方體上的 SU(3) 格點規範場，再加一本 8 條物理公理的帳本。它不宣稱推導出新物理；README 自己說貢獻是「組織方式」加上「形式化驗證」。
 
 - **對象**：本 repo 的 `main`，commit 037cfbe（新增 `WeylS4.lean`，並改正 `CheckAll.lean` 開頭的公理說明）。
-- **規模**：`CubeToSU3/` 底下 64 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
+- **規模**：`CubeToSU3/` 底下 67 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
 - **工具鏈**：Lean v4.16.0、Mathlib v4.16.0。
-- **稽核檔**：`CheckAll.lean` 有 200 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條），`CubeToSU3/Check.lean` 另有 120 條，`CheckCG.lean` 8 條。
+- **稽核檔**：`CheckAll.lean` 有 234 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條，之後為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條），`CubeToSU3/Check.lean` 另有 120 條，`CheckCG.lean` 8 條。
 - **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。這份綱領依原始碼整理，撰寫時沒有重新建置。
 
-一個讀者最該先知道的事：**通往 SU(3) 的主線不 import `Cube.lean`**。主線只用到 D 這個「三個點上的循環」，立方體是透過 `QianKunAxis`、`RootMatch` 這兩個檔「對上」主線的（六個頂點正好是 A₂ 的六個根），不是主線的前提。
+一個讀者最該先知道的事：**通往 SU(3) 的主線不 import `Cube.lean`，但立方體藏在 D 的定義裡**。主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。它把乾、坤兩個頂點送到零，把其他六個頂點送到 A₂ 六個根的兩倍（`CubeInD.cube_in_D`）。所以立方體不是主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。
+
+## 動機
+
+Lean 能檢查每一步都成立，卻不會說明為什麼要往這裡走。機器做出來的證明常常只剩下「通」，看不出起點；人的證明與思考則有一個起點、一個想望。這一節記下作者自己的起點。
+
+作者的起點是這樣：立方體沿乾坤軸投影到平面上，是一個六邊形加上中心兩點，樣子很像基本粒子分類裡的八正道（eightfold way）。所以立方體的八個點是一條線索，暗示它和量子有關。講到量子，第一個想到的就是 Hψ = Eψ，於是目標是從立方體湊出這個形式，並且往外推廣。整個推導就是順著這個想望走出來的：
+
+1. **找一個藏著立方體的算子。** D = P − Pᵀ 逐格就是和坤頂點 (−1, −1, −1) 的外積，也就是 D v = v × (1, 1, 1)（`D_eq_crossMat_kun`、`D_eq_P_sub_transpose`）。
+2. **把它變成哈密頓量的形式。** D 是實的反對稱矩陣，所以 H = iD 是厄米矩陣，可以寫成 Hψ = Eψ，時間演化 e^(−iHt) = e^(Dt)（`H_isHermitian`）。
+3. **解出能階。** 乾坤軸 (1, 1, 1) 是零能量態（`H_mulVec_axis`）；另外兩個態是三個座標輪換的傅立葉模 (1, ω, ω²) 和 (1, ω², ω)，ω = (−1 + i√3)/2，能量分別是 −√3 和 +√3（`H_spectrum`），√3 正好是 (1, 1, 1) 的長度。立方體其餘六個點被 D 送到垂直於軸的平面上，是 A₂ 的六個根的兩倍（`cube_in_D`），在 e^(Dt) 之下一起繞軸轉。
+4. **再長出 su(3) 和 SU(3)。** 這就是下面「起承轉合」的內容。
+
+這條路走的是體對角線（乾坤軸）的方向。另一條路是讓頂點本身當基底態：八卦是三爻，立方體的八個點就是三個量子位元的八個基底態，「一次翻一爻」的鄰接矩陣正好是 X₁ + X₂ + X₃，能量是 3、1、−1、−3，重數 1、3、3、1，特徵向量是 Walsh 向量（`CubeQubits.cube_three_qubits`）。這也表示可能還有其他形式能在立方體上導出、產生其他的量子系統；這是開放的方向，repo 目前證了這兩種。
+
+以上是作者的動機和數學對應：有哈密頓量的形式，不代表描述了某個真實的物理系統。
 
 ## 起：三個點上的循環
 
@@ -22,10 +37,10 @@
 
 P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點上的循環，轉三次回到原處（`P_cubed`：P³ = I）。D 是「往前轉一次」減「往前轉兩次」（`D_eq_P_sub_P_sq`）。這個差有兩個好性質，都在 `Core` 裡用整數算完：
 
-- **D 是繞 (1, 1, 1) 軸的外積**：`D_is_cross` 證 D 作用在向量 v 上就是 (1, 1, 1) × v。這條軸就是立方體的乾坤對角線。
+- **D 是繞 (1, 1, 1) 軸的外積**：`D_is_cross`（在 `CrossProduct`）證 D 作用在向量 v 上就是 v × (1, 1, 1)，順序反過來會差一個負號。這條軸就是立方體的乾坤對角線；`CubeInD.D_eq_crossMat_kun` 更直接證出 D 這個矩陣就是坤頂點 (−1, −1, −1) 的外積矩陣，`D_eq_P_sub_transpose` 則證 D = P − Pᵀ。
 - **D 的平方很乾淨**：`D_squared` 證 D² = −3I + J（J 是全 1 矩陣），所以 D 在垂直於軸的平面上像一個放大了 √3 倍的 90° 旋轉。
 
-同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，但通往 SU(3) 的主線不 import 它。
+同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，通往 SU(3) 的主線不 import 它，但如上所說，D 本身就是和立方體頂點的外積。
 
 ## 承：把 D 搭成 su(3) 和 SU(3)
 
@@ -82,7 +97,7 @@ D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明
 - **`PhysicsInputs` 的 8 條**：`pi_holonomy`、`flavor_dictionary`、`born_rule`、`p_wave_phase_space`、`chirality`、`color_factor`、`weak_direction`、`discretization`。只有帳本定理 `physical_ledger` 用到它們，而且只是用「且」把它們接起來，型別都是不透明的 `Prop`，推不出任何數學內容。
 - **`AnomalyLedger` 的 3 條**：`family_dictionary`、`chirality_dictionary`、`center_phase_dictionary`，沒有任何定理用到。
 
-`CheckAll.lean` 的 200 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
+`CheckAll.lean` 的 234 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
 
 ### 主張的邊界
 
@@ -150,8 +165,10 @@ flowchart TB
   subgraph CUBE["旁支：建在 Cube 上"]
     direction TB
     Cube --> QianKunAxis --> RootMatch --> Weights
+    RootMatch --> CubeInD --> CubeInDSpectrum
     QianKunAxis --> AnomalyLedger
     Cube --> Hexagon
+    Cube --> CubeQubits
     Cube --> ClosedWalks
     Cube --> Flavour
     Cube --> CubeFlavourNoGo
@@ -171,6 +188,8 @@ flowchart TB
   end
   Core --> Cube
   CrossProduct --> YouNian
+  CrossProduct --> CubeInD
+  LinkFromD --> CubeInDSpectrum
   ClosedWalks --> Rejected
   Anomalies --> Rejected
   WeylReal --> WeylS4
@@ -211,6 +230,9 @@ flowchart TB
 | --- | --- | --- |
 | `QianKunAxis` | `proj_kun`、`proj_qian`、`hex_equidistant`、`rotP_order_three`、`D_is_cross_with_axis` | 沿乾坤軸投影：乾、坤落到原點，其餘六卦成正六邊形；P 是繞這條軸轉 120° |
 | `RootMatch` | `adjoint_eigenvalue_is_root`、`rootOf_injective_off_axis`、`stabiliser_fixes_axis` | 六個非軸頂點是六個生成元的伴隨特徵值，也就是 A₂ 的六個根；軸的穩定子像 Weyl 群那樣作用 |
+| `CubeInD` | `D_eq_crossMat_kun`、`D_eq_P_sub_transpose`、`D_vtx_eq_zero_iff`、`D_vtx_eq_two_rootOf`、`cube_in_D` | 主線的 D 就是和坤頂點的外積矩陣（D v = v × (1, 1, 1)）；它只把乾、坤送到零，其他六個頂點送到 A₂ 根的兩倍 |
+| `CubeInDSpectrum` | `H_isHermitian`、`D_mulVec_cube_root`、`H_spectrum` | H = iD 是厄米矩陣；乾坤軸 (1, 1, 1) 能量為 0，傅立葉模 (1, ω, ω²)、(1, ω², ω) 能量為 −√3、+√3（數學對應，不是物理主張） |
+| `CubeQubits` | `A_eq_three_qubit_X`、`A_walsh_eigen`、`energy_multiplicities` | 頂點本身當基底態：立方體鄰接矩陣（一次翻一爻）= 三位元的 X₁ + X₂ + X₃，能量 3、1、−1、−3，重數 1、3、3、1（數學對應，不是物理主張） |
 | `Weights` | `tensor_cube_decomposition`、`octet_roots_eq_cube_roots` | 3 ⊗ 3 ⊗ 3 的權重分解成 10 + 8 + 8 + 1；八重態的根就是立方體的根 |
 
 ### 規範場與 QCD 方程

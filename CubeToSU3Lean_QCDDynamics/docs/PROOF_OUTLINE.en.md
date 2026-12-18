@@ -11,12 +11,27 @@
 This repo uses Lean 4 to machine-check a known chain of mathematics, and it can be read in four parts. It opens with one 3×3 integer matrix D = P − P². It develops by carrying D all the way up to the Lie algebra su(3) and the Lie group SU(3). It turns in three places: exponentiating D returns the cube rotation P, the cube's six vertices are exactly the roots of A₂, and the cube's symmetry is exactly S₄. It concludes with an SU(3) lattice gauge field on the cube, plus a ledger of 8 physical axioms. It does not claim to derive new physics; the README itself says the contribution is "the organization" plus "machine verification".
 
 - **Subject**: `main` of this repo, commit 037cfbe (adds `WeylS4.lean` and corrects the axiom note at the top of `CheckAll.lean`).
-- **Size**: 64 .lean files under `CubeToSU3/` (including the 11 files in the `CG/` subfolder and the audit file `Check.lean`). The root file `CubeToSU3.lean` imports every module except `Check`; the diagnostic files `ProbeExp*.lean` in the root folder are not among them.
+- **Size**: 67 .lean files under `CubeToSU3/` (including the 11 files in the `CG/` subfolder and the audit file `Check.lean`). The root file `CubeToSU3.lean` imports every module except `Check`; the diagnostic files `ProbeExp*.lean` in the root folder are not among them.
 - **Toolchain**: Lean v4.16.0, Mathlib v4.16.0.
-- **Audit files**: `CheckAll.lean` has 200 `#print axioms` lines (037cfbe adds 29 for `WeylS4`), `CubeToSU3/Check.lean` has another 120, and `CheckCG.lean` has 8.
+- **Audit files**: `CheckAll.lean` has 234 `#print axioms` lines (037cfbe adds 29 for `WeylS4`; later 13 were added for `CubeInD`, 12 for `CubeInDSpectrum` and 9 for `CubeQubits`), `CubeToSU3/Check.lean` has another 120, and `CheckCG.lean` has 8.
 - **Build status**: the project reports that `lake build` passes and that the audit output contains no `sorryAx` (see [`VERIFICATION.md`](../VERIFICATION.md)). This outline was written from the source code; it was not rebuilt while writing.
 
-The first thing a reader should know: **the main line to SU(3) does not import `Cube.lean`**. The main line uses only D, "a cycle on three points". The cube is "matched" to the main line through two files, `QianKunAxis` and `RootMatch` (the six vertices are exactly the six roots of A₂); it is not a premise of the main line.
+The first thing a reader should know: **the main line to SU(3) does not import `Cube.lean`, but the cube is hidden in the definition of D**. The main line uses only D, "a cycle on three points", and that D is, entry by entry, the matrix of the cross product with the cube vertex 坤 (−1, −1, −1) (`CubeInD.D_eq_crossMat_kun`), that is, D v = v × (1, 1, 1). It sends the two vertices 乾 and 坤 to zero and the other six vertices to twice the six roots of A₂ (`CubeInD.cube_in_D`). So the cube is not a premise the main line imports; it is written into D itself, and the files `QianKunAxis`, `RootMatch` and `CubeInD` prove this explicitly.
+
+## Motivation
+
+Lean can check that every step holds, but it does not say why the argument goes this way. A machine-made proof often only "goes through" and shows no starting point; a person's proof and thinking have a starting point and something they want to reach. This section records the author's own starting point.
+
+The author's starting point was this: projected onto a plane along the 乾坤 axis, the cube becomes a hexagon with two points at the centre, which looks very much like the eightfold way of particle classification. So the cube's eight points are a clue that it has something to do with quantum mechanics. The first thing quantum mechanics brings to mind is Hψ = Eψ, so the aim became to put the cube into that form, and to generalise from there. The whole derivation follows from that aim:
+
+1. **Find an operator with the cube inside it.** D = P − Pᵀ is, entry by entry, the cross product with the vertex 坤 (−1, −1, −1), that is, D v = v × (1, 1, 1) (`D_eq_crossMat_kun`, `D_eq_P_sub_transpose`).
+2. **Give it the form of a Hamiltonian.** D is a real antisymmetric matrix, so H = iD is Hermitian; one can write Hψ = Eψ, and the time evolution is e^(−iHt) = e^(Dt) (`H_isHermitian`).
+3. **Solve for the energy levels.** The 乾坤 axis (1, 1, 1) is the zero-energy state (`H_mulVec_axis`). The other two states are the Fourier modes of the cyclic shift, (1, ω, ω²) and (1, ω², ω) with ω = (−1 + i√3)/2, with energies −√3 and +√3 (`H_spectrum`); √3 is exactly the length of (1, 1, 1). D sends the cube's other six points into the plane perpendicular to the axis, onto twice the six roots of A₂ (`cube_in_D`), and they turn together about the axis under e^(Dt).
+4. **Grow su(3) and SU(3) from there.** That is what the four parts below do.
+
+This route goes along the body diagonal (the 乾坤 axis). Another route takes the vertices themselves as basis states: a trigram is three yao, so the cube's eight points are the eight basis states of three qubits, and the adjacency matrix "flip one yao" is exactly X₁ + X₂ + X₃, with energies 3, 1, −1, −3, multiplicities 1, 3, 3, 1, and the Walsh vectors as eigenvectors (`CubeQubits.cube_three_qubits`). This also suggests that other forms may be derivable on the cube and give other quantum systems; that is an open direction, and the repo currently proves these two.
+
+All of this is the author's motivation and mathematical correspondence: having the form of a Hamiltonian does not mean describing any real physical system.
 
 ## Opening (起): a cycle on three points
 
@@ -24,10 +39,10 @@ The question is this: starting from a single 3×3 integer matrix as a seed, can 
 
 P is the permutation matrix that sends coordinates (x, y, z) to (y, z, x), that is, a cycle on three points; three turns bring it back (`P_cubed`: P³ = I). D is "turn forward once" minus "turn forward twice" (`D_eq_P_sub_P_sq`). This difference has two good properties, both computed over the integers in `Core`:
 
-- **D is the cross product with the (1, 1, 1) axis**: `D_is_cross` proves that D acting on a vector v is (1, 1, 1) × v. This axis is the cube's 乾坤 (Qian–Kun) diagonal.
+- **D is the cross product with the (1, 1, 1) axis**: `D_is_cross` (in `CrossProduct`) proves that D acting on a vector v is v × (1, 1, 1); the other order differs by a sign. This axis is the cube's 乾坤 (Qian–Kun) diagonal. `CubeInD.D_eq_crossMat_kun` proves more directly that the matrix D is the cross-product matrix of the vertex 坤 (−1, −1, −1), and `D_eq_P_sub_transpose` proves D = P − Pᵀ.
 - **The square of D is clean**: `D_squared` proves D² = −3I + J (J is the all-ones matrix), so on the plane perpendicular to the axis D acts like a 90° rotation scaled by √3.
 
-The same layer has integer commutators such as the root chain [E₀₁, E₁₂] = E₀₂ (`E01_E12` and two others). `Core` uses only the Lean core and runs entirely by `decide`; the whole proof starts from these few lines of integer equations. The cube itself (the eight vertices {0, 1}³, i.e. the eight trigrams) is in `Cube`, but the main line to SU(3) does not import it.
+The same layer has integer commutators such as the root chain [E₀₁, E₁₂] = E₀₂ (`E01_E12` and two others). `Core` uses only the Lean core and runs entirely by `decide`; the whole proof starts from these few lines of integer equations. The cube itself (the eight vertices {0, 1}³, i.e. the eight trigrams) is in `Cube`; the main line to SU(3) does not import it, but, as noted above, D itself is the cross product with a cube vertex.
 
 ## Development (承): building su(3) and SU(3) from D
 
@@ -84,7 +99,7 @@ Every mathematical theorem depends only on Lean's three standard axioms `propext
 - **The 8 in `PhysicsInputs`**: `pi_holonomy`, `flavor_dictionary`, `born_rule`, `p_wave_phase_space`, `chirality`, `color_factor`, `weak_direction`, `discretization`. Only the ledger theorem `physical_ledger` uses them, and it only joins them with "and"; their types are all opaque `Prop`s, from which no mathematical content can be derived.
 - **The 3 in `AnomalyLedger`**: `family_dictionary`, `chirality_dictionary`, `center_phase_dictionary`; no theorem uses them.
 
-The 200 `#print axioms` lines of `CheckAll.lean` are the machine check of this claim; the line-by-line detail is in Appendix C.
+The 234 `#print axioms` lines of `CheckAll.lean` are the machine check of this claim; the line-by-line detail is in Appendix C.
 
 ### The boundary of the claims
 
@@ -152,8 +167,10 @@ flowchart TB
   subgraph CUBE["Branches: built on Cube"]
     direction TB
     Cube --> QianKunAxis --> RootMatch --> Weights
+    RootMatch --> CubeInD --> CubeInDSpectrum
     QianKunAxis --> AnomalyLedger
     Cube --> Hexagon
+    Cube --> CubeQubits
     Cube --> ClosedWalks
     Cube --> Flavour
     Cube --> CubeFlavourNoGo
@@ -173,6 +190,8 @@ flowchart TB
   end
   Core --> Cube
   CrossProduct --> YouNian
+  CrossProduct --> CubeInD
+  LinkFromD --> CubeInDSpectrum
   ClosedWalks --> Rejected
   Anomalies --> Rejected
   WeylReal --> WeylS4
@@ -213,6 +232,9 @@ Every theorem name below was looked up in the source. Each table follows the lay
 | --- | --- | --- |
 | `QianKunAxis` | `proj_kun`, `proj_qian`, `hex_equidistant`, `rotP_order_three`, `D_is_cross_with_axis` | Projecting along the Qian–Kun axis: 乾 and 坤 fall to the origin, the other six trigrams form a regular hexagon; P is the 120° turn about this axis |
 | `RootMatch` | `adjoint_eigenvalue_is_root`, `rootOf_injective_off_axis`, `stabiliser_fixes_axis` | The six non-axis vertices are the adjoint eigenvalues of six generators, i.e. the six roots of A₂; the stabiliser of the axis acts like the Weyl group |
+| `CubeInD` | `D_eq_crossMat_kun`, `D_eq_P_sub_transpose`, `D_vtx_eq_zero_iff`, `D_vtx_eq_two_rootOf`, `cube_in_D` | The main line's D is the cross-product matrix of the vertex 坤 (D v = v × (1, 1, 1)); it sends only 乾 and 坤 to zero and the other six vertices to twice the roots of A₂ |
+| `CubeInDSpectrum` | `H_isHermitian`, `D_mulVec_cube_root`, `H_spectrum` | H = iD is Hermitian; the 乾坤 axis (1, 1, 1) has energy 0, the Fourier modes (1, ω, ω²) and (1, ω², ω) have energies −√3 and +√3 (a mathematical correspondence, not a physical claim) |
+| `CubeQubits` | `A_eq_three_qubit_X`, `A_walsh_eigen`, `energy_multiplicities` | Vertices as basis states: the cube's adjacency matrix (flip one yao) = the three-qubit X₁ + X₂ + X₃, energies 3, 1, −1, −3 with multiplicities 1, 3, 3, 1 (a mathematical correspondence, not a physical claim) |
 | `Weights` | `tensor_cube_decomposition`, `octet_roots_eq_cube_roots` | The weights of 3 ⊗ 3 ⊗ 3 split as 10 + 8 + 8 + 1; the roots of the octet are the cube's roots |
 
 ### Gauge fields and QCD equations

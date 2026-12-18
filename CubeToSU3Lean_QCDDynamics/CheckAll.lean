@@ -243,3 +243,43 @@ No line should mention `sorryAx`.
 #print axioms CubeToSU3.Anomaly.anomalies_all_vanish
 #print axioms CubeToSU3.Anomaly.colour_vector_like
 #print axioms CubeToSU3.Anomaly.xCubed_by_family
+
+-- CubeInD (added): D is the cross product with the cube vertex 坤; Lean core only
+#print axioms CubeToSU3.CubeInD.P_sq_eq_transpose
+#print axioms CubeToSU3.CubeInD.D_eq_P_sub_transpose
+#print axioms CubeToSU3.CubeInD.crossMat_mulVec
+#print axioms CubeToSU3.CubeInD.D_eq_crossMat_kun
+#print axioms CubeToSU3.CubeInD.D_eq_neg_crossMat_qian
+#print axioms CubeToSU3.CubeInD.D_mulVec_eq_cross_kun
+#print axioms CubeToSU3.CubeInD.D_mulVec_eq_cross_qian
+#print axioms CubeToSU3.CubeInD.D_kills_qian_kun
+#print axioms CubeToSU3.CubeInD.D_vtx_eq_zero_iff
+#print axioms CubeToSU3.CubeInD.D_vtx_eq_two_rootOf
+#print axioms CubeToSU3.CubeInD.D_vtx_table
+#print axioms CubeToSU3.CubeInD.D_vtx_norm_sq
+#print axioms CubeToSU3.CubeInD.cube_in_D
+
+-- CubeInDSpectrum (added): H = i·D is Hermitian, energies 0 (乾-坤 axis) and ∓√3 (Fourier modes)
+#print axioms CubeToSU3.CubeInD.toMatC_D
+#print axioms CubeToSU3.CubeInD.Dc_eq_neg_DmatM
+#print axioms CubeToSU3.CubeInD.Dc_conjTranspose
+#print axioms CubeToSU3.CubeInD.H_isHermitian
+#print axioms CubeToSU3.CubeInD.H_mulVec_axis
+#print axioms CubeToSU3.CubeInD.D_mulVec_cube_root
+#print axioms CubeToSU3.CubeInD.D_mulVec_cube_root_conj
+#print axioms CubeToSU3.CubeInD.omega3_cube
+#print axioms CubeToSU3.CubeInD.omega3_sub_sq
+#print axioms CubeToSU3.CubeInD.H_mulVec_fourier
+#print axioms CubeToSU3.CubeInD.H_mulVec_fourier_conj
+#print axioms CubeToSU3.CubeInD.H_spectrum
+
+-- CubeQubits (added): the cube's adjacency matrix is X₁ + X₂ + X₃ on three qubits; Lean core only
+#print axioms CubeToSU3.Qubits.A_eq_three_qubit_X
+#print axioms CubeToSU3.Qubits.A_eq_one_iff_flip
+#print axioms CubeToSU3.Qubits.X_flips
+#print axioms CubeToSU3.Qubits.A_walsh_eigen
+#print axioms CubeToSU3.Qubits.walsh_orthogonal
+#print axioms CubeToSU3.Qubits.walsh_norm_sq
+#print axioms CubeToSU3.Qubits.energy_multiplicities
+#print axioms CubeToSU3.Qubits.extreme_states
+#print axioms CubeToSU3.Qubits.cube_three_qubits
