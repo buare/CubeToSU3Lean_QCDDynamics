@@ -1,26 +1,43 @@
-# CubeToSU3Lean_QCDDynamics Proof Outline: Opening, Development, Turn, Conclusion
+# CubeToSU3Lean_QCDDynamics Proof Outline
+
+### From a Schrödinger form of the point group on the cube to SU(3)
 
 > [繁體中文版](PROOF_OUTLINE.zh-TW.md) · English version
 >
-> This outline is checked against commit 037cfbe. Every theorem name and file name in it was looked up in the source. This English version is a faithful translation of the Chinese one; theorem names, file names and commit references are identical in both.
+> This outline is checked against commit 94547cf. Every theorem name and file name in it was looked up in the source. This English version is a faithful translation of the Chinese one; theorem names, file names and commit references are identical in both.
 >
-> The four-part structure follows the classical Chinese pattern 起承轉合 (qǐ chéng zhuǎn hé): opening, development, turn, conclusion.
+> The whole text follows the author's motivation: start from the cube and try to put it into the Schrödinger form Hψ = Eψ. The four parts of the classical Chinese pattern 起承轉合 (qǐ chéng zhuǎn hé: opening, development, turn, conclusion) are four stretches of that road, and each part begins by saying "why this step".
 
 ## Overview
 
-This repo uses Lean 4 to machine-check a known chain of mathematics, and it can be read in four parts. It opens with one 3×3 integer matrix D = P − P². It develops by carrying D all the way up to the Lie algebra su(3) and the Lie group SU(3). It turns in three places: exponentiating D returns the cube rotation P, the cube's six vertices are exactly the roots of A₂, and the cube's symmetry is exactly S₄. It concludes with an SU(3) lattice gauge field on the cube, plus a ledger of 8 physical axioms. It does not claim to derive new physics; the README itself says the contribution is "the organization" plus "machine verification".
+This outline describes a road from the cube to SU(3).
 
-- **Subject**: `main` of this repo, commit 037cfbe (adds `WeylS4.lean` and corrects the axiom note at the top of `CheckAll.lean`).
+The starting point is an observation: projected onto a plane along the 乾坤 (Qian–Kun) axis, the cube becomes a regular hexagon with two points at the centre, which looks very much like the eightfold way of particle classification. So the cube's eight points are taken as a quantum clue, and the aim is to put the cube into the Schrödinger form Hψ = Eψ. Going toward that aim takes three steps:
+
+1. **Find an operator with the cube inside it.** The seed of the main line, D = P − P², is, entry by entry, the matrix of the cross product with the vertex 坤 (−1, −1, −1) (`CubeInD.D_eq_crossMat_kun`). It sends 乾 and 坤 to zero, and the other six vertices to twice the six roots of A₂ (`CubeInD.cube_in_D`).
+2. **Write it as a Hamiltonian.** H = iD is Hermitian; the 乾坤 axis is the zero-energy state, and the other two energy levels are −√3 and +√3 (`CubeInDSpectrum.H_spectrum`).
+3. **Ask what all such Hamiltonians form.** Replace every 3×3 traceless Hermitian Hamiltonian H by −iH, and what you get is the Lie algebra su(3); the time evolutions they generate form the Lie group SU(3). The cube's point group, acting on su(3), is exactly S₄.
+
+The four parts are the four stretches of this road:
+
+- **Opening (起)**: take P, the 120° turn about the axis of the cube's projection, build D from it, and prove D is the cross product with a cube vertex.
+- **Development (承)**: carry D into su(3) and exponentiate to SU(3), i.e. all possible Hamiltonians and time evolutions.
+- **Turn (轉)**: go back and verify that the cube really is inside: the evolution e^(θD) returns the cube rotation P, the six vertices are the roots of A₂, and the point group is S₄.
+- **Conclusion (合)**: assign a time evolution to every edge, and the cube becomes a lattice carrying an SU(3) gauge field.
+
+What Lean proves is the mathematics of every step on this road. "The cube looks like the eightfold way" and "trying to put it into Hψ = Eψ" are the author's motivation, not physical claims; the README itself says the contribution is "the organization" plus "machine verification", and does not claim to derive new physics.
+
+- **Subject**: `main` of this repo, commit 94547cf (adds the three modules `CubeInD`, `CubeInDSpectrum`, `CubeQubits` and the "Motivation" section; the previous milestone in the proof was `WeylS4`, added in 037cfbe).
 - **Size**: 67 .lean files under `CubeToSU3/` (including the 11 files in the `CG/` subfolder and the audit file `Check.lean`). The root file `CubeToSU3.lean` imports every module except `Check`; the diagnostic files `ProbeExp*.lean` in the root folder are not among them.
 - **Toolchain**: Lean v4.16.0, Mathlib v4.16.0.
-- **Audit files**: `CheckAll.lean` has 234 `#print axioms` lines (037cfbe adds 29 for `WeylS4`; later 13 were added for `CubeInD`, 12 for `CubeInDSpectrum` and 9 for `CubeQubits`), `CubeToSU3/Check.lean` has another 120, and `CheckCG.lean` has 8.
+- **Audit files**: `CheckAll.lean` has 234 `#print axioms` lines (037cfbe adds 29 for `WeylS4`; 94547cf adds 13 for `CubeInD`, 12 for `CubeInDSpectrum` and 9 for `CubeQubits`), `CubeToSU3/Check.lean` has another 120, and `CheckCG.lean` has 8.
 - **Build status**: the project reports that `lake build` passes and that the audit output contains no `sorryAx` (see [`VERIFICATION.md`](../VERIFICATION.md)). This outline was written from the source code; it was not rebuilt while writing.
 
-The first thing a reader should know: **the main line to SU(3) does not import `Cube.lean`, but the cube is hidden in the definition of D**. The main line uses only D, "a cycle on three points", and that D is, entry by entry, the matrix of the cross product with the cube vertex 坤 (−1, −1, −1) (`CubeInD.D_eq_crossMat_kun`), that is, D v = v × (1, 1, 1). It sends the two vertices 乾 and 坤 to zero and the other six vertices to twice the six roots of A₂ (`CubeInD.cube_in_D`). So the cube is not a premise the main line imports; it is written into D itself, and the files `QianKunAxis`, `RootMatch` and `CubeInD` prove this explicitly.
+The first thing a reader should know: **the main line to SU(3) does not import `Cube.lean`, but the cube is hidden in the definition of D**. The main line uses only D, "a cycle on three points", and that D is, entry by entry, the matrix of the cross product with the cube vertex 坤 (−1, −1, −1) (`CubeInD.D_eq_crossMat_kun`), that is, D v = v × (1, 1, 1). So the cube is not a premise the main line imports; it is written into D itself, and the files `QianKunAxis`, `RootMatch` and `CubeInD` prove this explicitly.
 
 ## Motivation
 
-Lean can check that every step holds, but it does not say why the argument goes this way. A machine-made proof often only "goes through" and shows no starting point; a person's proof and thinking have a starting point and something they want to reach. This section records the author's own starting point.
+The author paraphrases Terence Tao's view: AI-made proofs often rely on brute-force search and end up merely "going through", while a human proof has a motivation and a starting point, so the reader knows why each step is taken. (This is the author's paraphrase of the gist, not a direct quotation.) Lean can check that every step holds, but it does not say why the argument goes this way. So this section records the author's starting point, and each of the four parts below also begins by saying where its step sits on this road.
 
 The author's starting point was this: projected onto a plane along the 乾坤 axis, the cube becomes a hexagon with two points at the centre, which looks very much like the eightfold way of particle classification. So the cube's eight points are a clue that it has something to do with quantum mechanics. The first thing quantum mechanics brings to mind is Hψ = Eψ, so the aim became to put the cube into that form, and to generalise from there. The whole derivation follows from that aim:
 
@@ -29,11 +46,21 @@ The author's starting point was this: projected onto a plane along the 乾坤 ax
 3. **Solve for the energy levels.** The 乾坤 axis (1, 1, 1) is the zero-energy state (`H_mulVec_axis`). The other two states are the Fourier modes of the cyclic shift, (1, ω, ω²) and (1, ω², ω) with ω = (−1 + i√3)/2, with energies −√3 and +√3 (`H_spectrum`); √3 is exactly the length of (1, 1, 1). D sends the cube's other six points into the plane perpendicular to the axis, onto twice the six roots of A₂ (`cube_in_D`), and they turn together about the axis under e^(Dt).
 4. **Grow su(3) and SU(3) from there.** That is what the four parts below do.
 
-This route goes along the body diagonal (the 乾坤 axis). Another route takes the vertices themselves as basis states: a trigram is three yao, so the cube's eight points are the eight basis states of three qubits, and the adjacency matrix "flip one yao" is exactly X₁ + X₂ + X₃, with energies 3, 1, −1, −3, multiplicities 1, 3, 3, 1, and the Walsh vectors as eigenvectors (`CubeQubits.cube_three_qubits`). This also suggests that other forms may be derivable on the cube and give other quantum systems; that is an open direction, and the repo currently proves these two.
+### Another road, and open directions
+
+The road above goes along the body diagonal (the 乾坤 axis). The cube carries other Schrödinger forms as well:
+
+- **Three qubits: the vertices themselves as basis states** (proved). A trigram is three yao, so the cube's eight points are the eight basis states of three qubits. The adjacency matrix "flip one yao" is exactly X₁ + X₂ + X₃, with energies 3, 1, −1, −3, multiplicities 1, 3, 3, 1, and the Walsh vectors as eigenvectors (`CubeQubits.cube_three_qubits`, `energy_multiplicities`).
+- **A free particle on the cube** (spectrum proved). The Laplacian of the cube graph has eigenvalues 0, 2, 4, 6 with multiplicities 1, 3, 3, 1 (`laplacian_eigen`, `spectrum_multiplicities` in `CG/LatticeLaplacian`). These values are exactly 3 minus the energies of the three-qubit road, and the eigenvectors are layered by the number of yang yao in the same way; the repo does not state this correspondence as a theorem.
+- **Cross products with the three face axes** (open). The three matrices of the cross product with (1, 0, 0), (0, 1, 0), (0, 0, 1) generate so(3), which is a spin-1 system. The repo has not formalized this one yet.
+
+This also suggests that other forms may be derivable on the cube and give other quantum systems; that is an open direction.
 
 All of this is the author's motivation and mathematical correspondence: having the form of a Hamiltonian does not mean describing any real physical system.
 
 ## Opening (起): a cycle on three points
+
+**Why this step.** To put the cube into Hψ = Eψ, one first needs an operator, and it has to carry the cube. The shadow of the eightfold way is the hexagon seen looking down the 乾坤 axis, and the most natural symmetry of a hexagon is the 120° turn about the axis, that is, P, the matrix that shifts the coordinates once. So the operator is built from P, and then one proves that the resulting D really is the cross product with a cube vertex.
 
 The question is this: starting from a single 3×3 integer matrix as a seed, can one build su(3), SU(3) and a lattice gauge field step by step, with every step checked by Lean? The seed is D = P − P².
 
@@ -45,6 +72,8 @@ P is the permutation matrix that sends coordinates (x, y, z) to (y, z, x), that 
 The same layer has integer commutators such as the root chain [E₀₁, E₁₂] = E₀₂ (`E01_E12` and two others). `Core` uses only the Lean core and runs entirely by `decide`; the whole proof starts from these few lines of integer equations. The cube itself (the eight vertices {0, 1}³, i.e. the eight trigrams) is in `Cube`; the main line to SU(3) does not import it, but, as noted above, D itself is the cross product with a cube vertex.
 
 ## Development (承): building su(3) and SU(3) from D
+
+**Why this step.** With H = iD in hand, the next question is: what space do such Hamiltonians live in, and where do the time evolutions e^(Dt) they generate live? The 3×3 traceless anti-Hermitian matrices (multiplied by i, these are the traceless Hermitian Hamiltonians) form su(3), and the time evolutions form SU(3). So this part carries D into su(3), exponentiates to SU(3), and confirms that every evolution is reached.
 
 The work of this part is to carry the same integer D upward unchanged, proving at each change of number system that "what was carried over is still the original". There are no new ideas here, only one layer of foundation after another.
 
@@ -58,11 +87,13 @@ Up to this point, su(3) and SU(3) are built from textbook definitions, and the c
 
 ## Turn (轉): the cube was inside su(3) all along
 
+**Why this step.** The su(3) and SU(3) built in the "development" follow textbook definitions, and the cube is still only a set of symmetries outside them. The motivation says the eight points are a clue, so one has to go back and verify that the clue really is inside: does the Schrödinger evolution, run for some time, return to the cube's rotation? Are the six points of the eightfold-way shadow really the roots? What group does the cube's point group form when it acts on su(3)? The three turns answer these three questions.
+
 There are three turns. Each proves that "the cube" and "su(3)", two things that started out separate, are the same thing.
 
 ### Turn one: exponentiating D returns the cube rotation P
 
-D was made from P, and `LinkFromD` → `ExpStage1` → `ExpStage2` proves that it also returns to P: `exp_theta_DmatM` proves exp(θD) = P with θ = 2π/(3√3). This matches the two properties of the "opening": D is a 90° rotation about the Qian–Kun axis scaled by √3, so taking θ times it and exponentiating is exactly a 120° turn about the same axis. So the cube's symmetry P is generated by an element of su(3), and the link variables on the lattice can be given directly by D.
+e^(θD) is the evolution e^(−iHθ) of the Hamiltonian H = iD over time θ. D was made from P, and `LinkFromD` → `ExpStage1` → `ExpStage2` proves that it also returns to P: `exp_theta_DmatM` proves exp(θD) = P with θ = 2π/(3√3). This matches the two properties of the "opening": D is a 90° rotation about the Qian–Kun axis scaled by √3, so taking θ times it and exponentiating is exactly a 120° turn about the same axis. So the cube's symmetry P is generated by an element of su(3), and the link variables on the lattice can be given directly by D.
 
 ### Turn two: the cube's six vertices are the six roots of A₂
 
@@ -82,6 +113,8 @@ Step 5 of the "development" left a 24-element group. A separate file, `CubeS4`, 
 These are all explicitly written group isomorphisms and rely on no assumptions beyond the standard axioms. After the three turns, the cube is no longer an analogy off to the side: its rotation is generated by su(3), its vertices are the roots of su(3), and its symmetry group, acting on su(3), is exactly S₄.
 
 ## Conclusion (合): gathered into an SU(3) gauge field on the cube
+
+**Why this step.** A single Hψ = Eψ describes a three-level system in one place. To let the whole cube take part, assign a time evolution, that is, an element of SU(3), to every edge; these are exactly the link variables of a lattice gauge field. At this point the cube has gone from the shadow of the eightfold way to a lattice carrying an SU(3) gauge field.
 
 The conclusion is: the cube can serve as a lattice carrying an SU(3) gauge field, and there is a field, built from the cube's own symmetries, that no change of gauge can remove. Up to this step everything is a mathematical theorem; physics appears only at the end, in the form of a ledger.
 
@@ -198,7 +231,7 @@ flowchart TB
   CubeS4 --> WeylS4
 ```
 
-Arrows mean import (drawn from the `import` lines of each file at 037cfbe). "Main line" is the chain leading to SU(3) and lattice gauge theory; the "branches" are all built on `Cube` and are not used by the main line; the "independent modules" each stand alone. `WeylS4` connects to both `WeylReal` and `CubeS4`; this is where "turn three" proves the two 24-element groups are the same S₄.
+Arrows mean import (drawn from the `import` lines of each file at 94547cf). "Main line" is the chain leading to SU(3) and lattice gauge theory; the "branches" are all built on `Cube` and are not used by the main line; the "independent modules" each stand alone. `WeylS4` connects to both `WeylReal` and `CubeS4`; this is where "turn three" proves the two 24-element groups are the same S₄.
 
 ## Appendix B: main theorems by module
 
@@ -355,4 +388,4 @@ The right column cannot, in principle, be proved in Lean: these are not mathemat
 
 The README also stresses that a finite combinatorial structure can only give dimensionless ratios, and every dimensionful number needs at least one external scale. In `DimensionlessComparison`, g_s(M_Z) ≈ 1.2177 is a substituted PDG calibration value, not a cube theorem.
 
-Sources: the project [README](../README.md), [`CheckAll.lean`](../CheckAll.lean) and the module sources under [`CubeToSU3/`](../CubeToSU3/) (commit 037cfbe).
+Sources: the project [README](../README.md), [`CheckAll.lean`](../CheckAll.lean) and the module sources under [`CubeToSU3/`](../CubeToSU3/) (commit 94547cf).
