@@ -283,3 +283,18 @@ No line should mention `sorryAx`.
 #print axioms CubeToSU3.Qubits.energy_multiplicities
 #print axioms CubeToSU3.Qubits.extreme_states
 #print axioms CubeToSU3.Qubits.cube_three_qubits
+
+-- CubeGeneratesSu3 (added): the cube conjugates of D and i(J − 1) generate su(3); exp reaches all of SU(3)
+#print axioms CubeToSU3.Continuous.cubeLieClosure_eq_su3
+#print axioms CubeToSU3.Continuous.cubeLieClosure_eq_su3LieSubalgebra
+#print axioms CubeToSU3.Continuous.cube_generates_SU3
+#print axioms CubeToSU3.Continuous.exp_theta_Dc
+#print axioms CubeToSU3.Continuous.exp_neg_theta_Dc
+
+-- WilsonAction normalization (added): corner sum = 4 × per-face sum under ReverseInv
+#print axioms CubeToSU3.Lattice.gaugeAct_reverseInv
+#print axioms CubeToSU3.Lattice.wilsonAction_eq_four_mul_faces
+#print axioms CubeToSU3.Lattice.cubeConn_wilsonActionFaces
+#print axioms CubeToSU3.Lattice.cubeConn_not_reverseInv
+#print axioms CubeToSU3.Lattice.orientedConn_wilsonActionFaces
+#print axioms CubeToSU3.Lattice.orientedConn_wilsonAction

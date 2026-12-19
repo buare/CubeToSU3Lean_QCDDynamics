@@ -87,13 +87,13 @@ P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點�
 
 ## 轉：立方體原來就在 su(3) 裡面
 
-**為什麼走這一步。** 「承」搭好的 su(3) 和 SU(3) 是照教科書的定義建的，立方體還只是外面的一組對稱。動機說八個點是線索，那就要回頭驗證線索真的在裡面：薛丁格演化走一段時間，會不會回到立方體的轉動？八正道影子上的六個點，是不是真的就是根？立方體的點群作用在 su(3) 上，是什麼群？三個轉折分別回答這三個問題。
+**為什麼走這一步。** 「承」搭好的 su(3) 和 SU(3) 是照教科書的定義建的，立方體還只是外面的一組對稱。動機說八個點是線索，那就要回頭驗證線索真的在裡面：薛丁格演化走一段時間，會不會回到立方體的轉動？八正道影子上的六個點，是不是真的就是根？立方體的點群作用在 su(3) 上，是什麼群？前三個轉折分別回答這三個問題；第四個問：立方體的對稱作用在 D 上，能不能長出整個 su(3)。
 
-轉的地方有三處，每一處都把「立方體」和「su(3)」這兩個原本分開的東西證成同一件事。
+轉的地方有四處，每一處都把「立方體」和「su(3)」這兩個原本分開的東西證成同一件事。
 
 ### 轉一：D 取指數，回到立方體的旋轉 P
 
-e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明它還會回到 P：`exp_theta_DmatM` 證 exp(θD) = P，θ = 2π/(3√3)。這和「起」的兩個性質對得上：D 是放大 √3 倍、繞乾坤軸的 90° 旋轉，取 θ 倍再取指數，正好是繞同一軸轉 120°。所以立方體的對稱 P 是 su(3) 裡一個元素生成的，格點上的連結變數可以直接由 D 給出。
+e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明它還會回到 P：`exp_theta_DmatM` 證 exp(θ·DmatM) = PmatM，θ = 2π/(3√3)。符號在這裡寫清楚：令 P(x, y, z) = (y, z, x)（就是 `Cube.P` 的矩陣），則 D = P − P²；`LinkFromD` 的 `DmatM` 是 −D（`Dc_eq_neg_DmatM`），`LatticeNonFlat` 的 `PmatM` 是 P⁻¹ = P²（`PmatM_eq_PcycC_sq`），所以這個定理說的是 exp(−θD) = P⁻¹，`CubeGeneratesSu3.exp_theta_Dc` 把同一件事寫成 exp(θD) = P。這和「起」的兩個性質對得上：D 是放大 √3 倍、繞乾坤軸的 90° 旋轉，取 θ 倍再取指數，正好是繞同一軸轉 120°。所以立方體的對稱 P 是 su(3) 裡一個元素生成的，格點上的連結變數可以直接由 D 給出。
 
 ### 轉二：立方體的六個頂點就是 A₂ 的六個根
 
@@ -112,6 +112,16 @@ e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是�
 
 這些都是明確寫出來的群同構，不靠任何公理以外的假設。三個轉折之後，立方體不再只是旁邊的類比：它的旋轉是 su(3) 生成的，它的頂點是 su(3) 的根，它的對稱群作用在 su(3) 上恰好是 S₄。
 
+### 轉四：立方體的對稱生成整個 su(3)
+
+D 自己只是 su(3) 的一個方向。由 D 造出的 B = i(D² + 2·1) = i(J − 1) 和 D 交換，所以 D 和 B 的李閉包只有二維（`Dc_mul_Bc_comm`）。`CubeGeneratesSu3` 證明補足其餘方向的正是立方體自己的對稱。取四個行列式為 +1 的對角翻號矩陣 Q = diag(q₁, q₂, q₃)（恆等和繞三個座標軸的半圈轉），先共軛、再取李閉包：`cubeLieClosure_eq_su3` 證明八個矩陣 Q D Q⁻¹、Q B Q⁻¹ 的實李閉包就是整個 su(3)。證明是構造性的。
+
+1. (Q X Q⁻¹)ᵢⱼ = qᵢqⱼXᵢⱼ，而四個翻號滿足 q₁q₂q₃ = 1，所以把 Q X Q⁻¹ 乘上 qᵢqⱼ 再對四個翻號取平均，只留下第 ij 與 ji 兩項。
+2. 對 D 做，得到三個實反對稱方向 Aᵢⱼ = Eᵢⱼ − Eⱼᵢ（差一個可吸收的正負號）；對 B 做，得到三個純虛對稱方向 Bᵢⱼ = i(Eᵢⱼ + Eⱼᵢ)。
+3. [Aᵢⱼ, Bᵢⱼ] = 2i(Eᵢᵢ − Eⱼⱼ) 補上兩個無跡對角方向。
+
+合起來是 3 + 3 + 2 = 8。再接上無條件的 `expSU3_surjective`，`cube_generates_SU3` 把「從立方體到整個 SU(3)」接成完整的鏈：SU(3) 的每個元素，都是立方體共軛的李閉包裡某個 X 的指數。（數值上，只拿 D 對 48 個帶號置換做共軛只張出三維；這一點沒有形式化。）
+
 ## 合：收到立方體上的 SU(3) 規範場
 
 **為什麼走這一步。** 一個 Hψ = Eψ 只描述一個地方的三能階系統。要讓整個立方體都參與，就在每條邊上配一個時間演化，也就是一個 SU(3) 的元素；這正是格點規範場的連結變數。走到這裡，立方體從八正道的影子，變成承載 SU(3) 規範場的格點。
@@ -122,7 +132,7 @@ e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是�
 
 - **連續的規範場**（`GaugeTheory`、`QCDKinematics` → `QCDDynamics` → `GaugeGlobal` → `GaugeLocal`）：`Ad_bracketR` 證伴隨作用保持括號，`fieldStrength_gauge_covariant` 證場強對常數規範變換共變，`mc_antiHermitian` 證局部規範變換的 Maurer–Cartan 形式反厄米。
 - **立方體當格點**（`LatticeGauge` → `LatticeNonFlat` → `WilsonAction`）：`plaquette_gaugeAct` 證小方塊和樂隨規範變換共軛，`trace_plaquette_gaugeAct` 證它的跡不變，`pureGauge_isFlat` 證純規範聯絡處處平坦。
-- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。加上「轉一」的 exp(θD) = P，這個場的連結變數就是由 D 生成的。
+- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。歸一化要說清楚：`wilsonAction` 對 8 個頂點 × 3 個平面求和，六個面每個在四個角各算一次；每面只算一次的標準寫法是 8（`cubeConn_wilsonActionFaces`），兩個 (0,1) 平面的面各貢獻 4，其餘四面是 0。`Connection` 把一條稜的兩個方向分開存，型別並不強制反向邊帶逆元；這個約定現在是謂詞 `ReverseInv`。`constConn` 不滿足它（`cubeConn_not_reverseInv`），滿足它的 `orientedConn` 給出同樣的 8 和 32（`orientedConn_wilsonActionFaces`、`orientedConn_wilsonAction`；一般情形是 `wilsonAction_eq_four_mul_faces`）。兩種寫法的曲率都來自 P 與 S 不交換。加上「轉一」的 exp(θD) = P，這個場的連結變數就是由 D 生成的。
 - **往物理的延伸**（`RGBridge`、`CG/*`、`DimensionlessComparison`）：從 `Core` 的八個矩陣算出 C_A/T_F = 6、C_A/C_F = 9/4、3β₀ = 33 − 2n_f。一圈係數 11/3、4/3 是當輸入用的，檔案自己寫明不是立方體定理。
 
 ### 用到哪些物理公理
@@ -138,7 +148,7 @@ e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是�
 
 README 的「Exact claim boundary」把主張分成三類：
 
-1. **機器驗證過的 11 項**：從 D 搬進 su(3)、exp 無條件滿射、六個頂點是 A₂ 的根、規範共變、立方體上的不平坦聯絡與 Wilson 作用 32 等，逐項列在附錄 C。
+1. **機器驗證過的 11 項**：從 D 搬進 su(3)、exp 無條件滿射、六個頂點是 A₂ 的根、規範共變、立方體上的不平坦聯絡與 Wilson 作用 32（每面算一次是 8）等，逐項列在附錄 C。
 2. **條件性或尚未形式化的 8 項**：列在下一節。
 3. **只是物理字典、不是定理的**：立方體八個頂點 = 八個膠子、這個 SU(3) = 物理的色群、手徵與粒子指派、量到的耦合常數與質量（每條可證的數學核心與只能靠實驗的部分，兩欄對照在附錄 C）。有因次的數都要一個外部尺度，例如 g_s(M_Z) ≈ 1.2177 是代入的校準值。
 
@@ -225,6 +235,9 @@ flowchart TB
   CrossProduct --> YouNian
   CrossProduct --> CubeInD
   LinkFromD --> CubeInDSpectrum
+  CubeInDSpectrum --> CubeGeneratesSu3
+  ExpStage2 --> CubeGeneratesSu3
+  SU3SpectralStages --> CubeGeneratesSu3
   ClosedWalks --> Rejected
   Anomalies --> Rejected
   WeylReal --> WeylS4
@@ -268,6 +281,7 @@ flowchart TB
 | `CubeInD` | `D_eq_crossMat_kun`、`D_eq_P_sub_transpose`、`D_vtx_eq_zero_iff`、`D_vtx_eq_two_rootOf`、`cube_in_D` | 主線的 D 就是和坤頂點的外積矩陣（D v = v × (1, 1, 1)）；它只把乾、坤送到零，其他六個頂點送到 A₂ 根的兩倍 |
 | `CubeInDSpectrum` | `H_isHermitian`、`D_mulVec_cube_root`、`H_spectrum` | H = iD 是厄米矩陣；乾坤軸 (1, 1, 1) 能量為 0，傅立葉模 (1, ω, ω²)、(1, ω², ω) 能量為 −√3、+√3（數學對應，不是物理主張） |
 | `CubeQubits` | `A_eq_three_qubit_X`、`A_walsh_eigen`、`energy_multiplicities` | 頂點本身當基底態：立方體鄰接矩陣（一次翻一爻）= 三位元的 X₁ + X₂ + X₃，能量 3、1、−1、−3，重數 1、3、3、1（數學對應，不是物理主張） |
+| `CubeGeneratesSu3` | `cubeLieClosure_eq_su3`、`cube_generates_SU3`、`exp_theta_Dc` | Q D Q⁻¹ 與 Q B Q⁻¹（B = i(D² + 2·1)，Q 為四個行列式 +1 的翻號）的實李閉包就是整個 su(3)；接上 `expSU3_surjective`，SU(3) 每個元素都是這種元素的指數；exp(θD) = P，P(x, y, z) = (y, z, x) |
 | `Weights` | `tensor_cube_decomposition`、`octet_roots_eq_cube_roots` | 3 ⊗ 3 ⊗ 3 的權重分解成 10 + 8 + 8 + 1；八重態的根就是立方體的根 |
 
 ### 規範場與 QCD 方程
@@ -286,10 +300,10 @@ flowchart TB
 
 | 模組 | 代表定理 | 白話陳述 |
 | --- | --- | --- |
-| `LatticeGauge` | `plaquette_gaugeAct`、`trace_plaquette_gaugeAct`、`pureGauge_isFlat`、`isFlat_gaugeAct` | 小方塊和樂隨規範共軛，跡不變；純規範聯絡平坦；平坦性是規範不變的 |
+| `LatticeGauge` | `plaquette_gaugeAct`、`trace_plaquette_gaugeAct`、`pureGauge_isFlat`、`isFlat_gaugeAct`、`gaugeAct_reverseInv` | 小方塊和樂隨規範共軛，跡不變；純規範聯絡平坦；平坦性是規範不變的；「反向邊帶逆元」是謂詞 `ReverseInv`，型別不強制，規範變換保持它 |
 | `LatticeNonFlat` | `cubeConn_not_flat`、`cubeConn_not_pureGauge`、`Prot_Sflip_ne` | 用 P 和 S = diag(1, −1, −1) 做的常數聯絡不平坦，在任何規範下都不是純規範 |
-| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用 = 32 |
-| `LinkFromD`、`ExpStage1`、`ExpStage2` | `DmatM_antiHermitian`、`DmatM_cube_eq`、`exp_theta_DmatM` | D 反厄米、D³ = −3D；exp(θD) = P，θ = 2π/(3√3) |
+| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction`、`wilsonAction_eq_four_mul_faces`、`cubeConn_wilsonActionFaces` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用按角點求和 = 32（每面算四次），每面算一次 = 8 |
+| `LinkFromD`、`ExpStage1`、`ExpStage2` | `DmatM_antiHermitian`、`DmatM_cube_eq`、`exp_theta_DmatM` | `DmatM`（= −D）反厄米、`DmatM`³ = −3·`DmatM`；exp(θ·DmatM) = PmatM = P⁻¹，也就是 exp(θD) = P，θ = 2π/(3√3) |
 
 ### 檢驗、否定與帳本（多數建在 `Cube` 上；`Anomalies` 不 import 專案其他檔）
 
@@ -365,11 +379,11 @@ README 的「Exact claim boundary」把主張分成三類。
 4. 它的元素取指數是特殊么正矩陣。
 5. 宣告的有限帶號置換作用保持括號。
 6. 指定的反常表和 CKM 表滿足編碼的整數主張。
-7. exp : su(3) → SU(3) 無條件滿射，所需的么正譜定理是在這裡證的，不是假設的。
+7. exp : su(3) → SU(3) 無條件滿射，所需的么正譜定理是在這裡證的，不是假設的。D 與 i(J − 1) 經立方體四個翻號共軛後的實李閉包就是整個 su(3)，所以 SU(3) 的每個元素都是由立方體生成的元素的指數。
 8. 立方體六個非軸頂點在「各是對應生成元的伴隨特徵值」的意義下就是 A₂ 的六個根。
 9. 場強對常數規範變換共變；局部規範變換的 Maurer–Cartan 形式反厄米。
 10. 立方體當格點時：和樂隨規範共軛、純規範聯絡平坦，並且有一個用立方體自己對稱建的、在任何規範下都不平坦的聯絡。
-11. 這個聯絡的 Wilson 作用是 32，是規範不變的實數，換框架也降不下來。
+11. 這個聯絡的 Wilson 作用在每個面的四個角各算一次時是 32，每面算一次是 8；是規範不變的實數，換框架也降不下來。
 
 **條件性或尚未形式化的（8 項）**：見正文「未完成與開放的部分」。
 

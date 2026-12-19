@@ -172,7 +172,8 @@ Modules added or extended since the first release (the table in
 | `Weights.lean`, `WeightFlow.lean` | weight diagram of `3 ⊗ 3 ⊗ 3`; the naive flow `dv/dt = D v` on weights and roots |
 | `SU3SpectralStage1.lean` … `SU3SpectralStage5.lean` | build the unitary spectral theorem (Cayley transform) that `SU3Surjectivity` used to assume, so `expSU3_surjective` is unconditional |
 | `GaugeGlobal.lean`, `GaugeLocal.lean` | covariance of the field strength under constant gauge transformations; the Maurer–Cartan form of a local one |
-| `LatticeGauge.lean`, `LatticeNonFlat.lean`, `WilsonAction.lean` | lattice gauge theory on the cube, a connection flat in no frame, and its Wilson action (`32`) |
+| `LatticeGauge.lean`, `LatticeNonFlat.lean`, `WilsonAction.lean` | lattice gauge theory on the cube, a connection flat in no frame, and its Wilson action (`32` summed over the 24 corner terms, i.e. each face counted four times; `8` counted once per face). `ReverseInv` is the reversed-edge-carries-the-inverse condition, which `Connection` does not enforce |
+| `CubeGeneratesSu3.lean` | the real Lie closure of `Q D Q⁻¹`, `Q B Q⁻¹` (`B = i(D² + 2·1)`, `Q` the four sign flips of determinant one) is all of `su(3)`; with `expSU3_surjective`, every element of `SU(3)` is `exp` of such an element; `exp(θD) = P` with `P(x,y,z) = (y,z,x)` |
 | `AnomalyLedger.lean`, `DimensionlessComparison.lean` | anomaly arithmetic for the declared fermion table; dimensionless versus physically calibrated parameters |
 | `CG/NonlinearColour.lean`, `CG/ColourFactors.lean` | colour structure of the three- and four-gluon vertices; `C_F`, `C_A`, `T_F` and the sign of `b₀` (integer arithmetic, Lean core only) |
 | `CG/LatticeLaplacian.lean` | spectrum of the graph Laplacian of the cube `Q₃`, eigenvalues `0, 2, 4, 6` with multiplicities `1, 3, 3, 1` |
@@ -207,7 +208,8 @@ imports the root) and the diagnostic `CubeToSU3.ProbeExp`.
     transformations, pure-gauge connections are flat, and there exists an
     explicit connection built from the cube's own symmetries that is flat in
     no frame.
-11. The Wilson action of that connection is `32`, a gauge-invariant real
+11. The Wilson action of that connection is `32` when each face is counted
+    at its four corners (`8` counted once per face), a gauge-invariant real
     number that no choice of frame can lower.
 
 ### Conditional or not yet formalised

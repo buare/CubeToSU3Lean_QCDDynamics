@@ -78,8 +78,16 @@ theorem flip_ne : ∀ (v : Fin 8) (b : Fin 3), flip v b ≠ v := by decide
 
 /-! ## Connections and gauge transformations -/
 
-/-- A lattice connection: one group element per directed edge.  The reversed
-    edge carries the inverse, so only the `2^b` direction is stored. -/
+/-- A lattice connection: `U v b` is the transport along the edge from `v` to
+    `v ⊕ b`.
+
+    **Caveat.**  The type stores a value for *both* orientations of every edge
+    (`U v b` for `v → v ⊕ b` and `U (v ⊕ b) b` for `v ⊕ b → v`) and does not
+    force them to be inverse to each other.  The usual lattice convention,
+    "the reversed edge carries the inverse", is the predicate `ReverseInv`
+    below; theorems that need it take it as a hypothesis.  The gauge
+    covariance and flatness results of this file hold for every
+    `U : Connection`, with or without it. -/
 def Connection := Fin 8 → Fin 3 → SU3
 
 /-- A lattice gauge transformation: one group element per vertex. -/
@@ -93,6 +101,29 @@ def gaugeAct (g : LatticeGauge) (U : Connection) : Connection :=
     just the change of frame.  These are the flat connections. -/
 def pureGauge (g : LatticeGauge) : Connection :=
   fun v b => g v * (g (flip v b))⁻¹
+
+/-! ## Orientation consistency -/
+
+/-- **The reversed edge carries the inverse.**  `U (v ⊕ b) b`, the transport
+    from `v ⊕ b` back to `v`, is `(U v b)⁻¹`.  `Connection` does not enforce
+    this; it is a property a connection may or may not have. -/
+def ReverseInv (U : Connection) : Prop :=
+  ∀ (v : Fin 8) (b : Fin 3), U (flip v b) b = (U v b)⁻¹
+
+/-- Gauge transformations preserve `ReverseInv`. -/
+theorem gaugeAct_reverseInv (g : LatticeGauge) {U : Connection}
+    (h : ReverseInv U) : ReverseInv (gaugeAct g U) := by
+  intro v b
+  unfold gaugeAct
+  rw [flip_flip, h v b]
+  group
+
+/-- Pure-gauge connections satisfy `ReverseInv`. -/
+theorem pureGauge_reverseInv (g : LatticeGauge) : ReverseInv (pureGauge g) := by
+  intro v b
+  unfold pureGauge
+  rw [flip_flip]
+  group
 
 /-! ## Plaquette holonomy -/
 
@@ -172,5 +203,7 @@ theorem isFlat_gaugeAct (g : LatticeGauge) (U : Connection) (h : IsFlat U) :
 #print axioms trace_plaquette_gaugeAct
 #print axioms pureGauge_plaquette_one
 #print axioms isFlat_gaugeAct
+#print axioms gaugeAct_reverseInv
+#print axioms pureGauge_reverseInv
 
 end CubeToSU3.Lattice

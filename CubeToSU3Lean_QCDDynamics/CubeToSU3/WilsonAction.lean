@@ -12,9 +12,14 @@ The Wilson action assigns to each face the quantity
     3 - Re tr W(face)
 
 The `3` is `tr 1`, so the contribution vanishes exactly when the holonomy is
-trivial and is otherwise positive.  Summing over the twenty-four
-(vertex, plane) pairs of the cube — six faces, each counted once per corner —
-gives a single real number attached to the connection.
+trivial and is otherwise positive.  `wilsonAction` sums it over the
+twenty-four (vertex, plane) pairs of the cube.  **Normalization:** that is six
+faces, *each counted four times* (once from each of its corners).  The
+standard Wilson action counts each face once; that is `wilsonActionFaces`
+below, and for a connection whose reversed edges carry the inverse
+(`ReverseInv`) the two differ by exactly that factor,
+
+    wilsonAction U = 4 * wilsonActionFaces U        (`wilsonAction_eq_four_mul_faces`).
 
 Two facts make it an observable rather than an artefact of the frame:
 
@@ -28,7 +33,20 @@ holonomy in the `(0,1)` plane is `diag(-1,-1,1)` with trace `-1`, while the
 other two planes have holonomy `1` because direction `2` carries the identity.
 Each vertex therefore contributes `3 - (-1) = 4`, and
 
-    S = 8 × 4 = 32
+    S = 8 × 4 = 32        (each face counted at all four corners)
+
+Counted once per face, the same connection has action `8`: the two faces in the
+`(0,1)` plane contribute `4` each and the other four faces contribute `0`
+(`cubeConn_wilsonActionFaces`).  `32 = 4 × 8` is the corner count, not a
+different answer.
+
+`constConn` itself puts the *same* element on both orientations of an edge, so
+it does not satisfy `ReverseInv` (`cubeConn_not_reverseInv`: `P` is not its own
+inverse).  The value is unaffected: `orientedConn` is the version whose
+reversed edges carry the inverse, it satisfies `ReverseInv`, and it gives the
+same numbers, `8` per face and `32` per corner
+(`orientedConn_wilsonActionFaces`, `orientedConn_wilsonAction`).  Both are
+non-flat because `P` and `S` do not commute.
 
 This is the first non-zero gauge-invariant *number* in the project.  Everything
 before it was either an identity, a vanishing no-go, or a matrix.
@@ -52,7 +70,10 @@ Nothing here is a physical claim.
 真正的格點規範理論用的是四維時空格子(`32⁴` 以上),而 `Q₃` 是三維的八個點,
 既不是時空、也裝不下任何強子。這裡不做任何物理計算的宣稱。
 
-那個 `S = 32` 是這個示範格點上的一個位形的作用量,不是物理量:物理的作用量帶
+`32` 是「每個面在四個角各算一次」的寫法;每面只算一次的標準寫法是 `8`,兩者
+差的就是這個 4 倍。
+
+那個作用量(`32` 或 `8`)是這個示範格點上的一個位形的作用量,不是物理量:物理的作用量帶
 著耦合前因子 `β`,而可觀測量是對所有位形的路徑積分平均,不是單一位形的值。
 -/
 
@@ -70,8 +91,10 @@ open CubeToSU3 CubeToSU3.Continuous
 def plaqEnergy (U : Connection) (v : Fin 8) (b c : Fin 3) : ℝ :=
   3 - (Matrix.trace ((plaquette U v b c : SU3) : M3C)).re
 
-/-- The Wilson action: the three coordinate planes summed over the eight
-    vertices.  Each of the cube's six faces is counted once per corner. -/
+/-- The Wilson action, corner-summed: the three coordinate planes summed over
+    the eight vertices.  Each of the cube's six faces is counted **four
+    times**, once per corner.  `wilsonActionFaces` is the once-per-face
+    version; see `wilsonAction_eq_four_mul_faces`. -/
 def wilsonAction (U : Connection) : ℝ :=
   ∑ v : Fin 8, (plaqEnergy U v 0 1 + plaqEnergy U v 0 2 + plaqEnergy U v 1 2)
 
@@ -198,6 +221,201 @@ theorem cubeConn_not_flat' : ¬ IsFlat (constConn Prot Sflip) := by
   rw [cubeConn_wilsonAction] at h0
   norm_num at h0
 
+/-! ## Normalization: corners versus faces
+
+`wilsonAction` counts every face at each of its four corners.  For a connection
+with `ReverseInv`, moving the base corner along an edge of the face turns the
+holonomy into a conjugate of its inverse, and reversing the orientation inverts
+it.  Neither changes `Re tr`, so the four corner terms of a face agree. -/
+
+/-- Inverting a holonomy does not change `Re tr`. -/
+theorem re_trace_inv (W : SU3) :
+    (Matrix.trace ((W⁻¹ : SU3) : M3C)).re = (Matrix.trace (W : M3C)).re := by
+  rw [coe_su3_inv, Matrix.star_eq_conjTranspose, Matrix.trace_conjTranspose]
+  simp
+
+/-- Conjugating a holonomy does not change its trace. -/
+theorem trace_conj_su3 (g W : SU3) :
+    Matrix.trace ((g * W * g⁻¹ : SU3) : M3C) = Matrix.trace (W : M3C) := by
+  have hcoe : ((g * W * g⁻¹ : SU3) : M3C)
+      = ((g : SU3) : M3C) * ((W : SU3) : M3C) * (((g)⁻¹ : SU3) : M3C) := rfl
+  have hinv : (((g)⁻¹ : SU3) : M3C) * ((g : SU3) : M3C) = 1 := by
+    have h : ((g)⁻¹ * g : SU3) = 1 := inv_mul_cancel _
+    calc (((g)⁻¹ : SU3) : M3C) * ((g : SU3) : M3C)
+        = (((g)⁻¹ * g : SU3) : M3C) := rfl
+      _ = ((1 : SU3) : M3C) := by rw [h]
+      _ = 1 := rfl
+  rw [hcoe, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hinv, Matrix.one_mul]
+
+/-- Reversing the orientation of a face inverts its holonomy.  This holds for
+    every connection. -/
+theorem plaquette_swap (U : Connection) (v : Fin 8) (b c : Fin 3) :
+    plaquette U v c b = (plaquette U v b c)⁻¹ := by
+  unfold plaquette
+  group
+
+theorem plaqEnergy_swap (U : Connection) (v : Fin 8) (b c : Fin 3) :
+    plaqEnergy U v c b = plaqEnergy U v b c := by
+  unfold plaqEnergy
+  rw [plaquette_swap, re_trace_inv]
+
+/-- With `ReverseInv`, basing the face at `v ⊕ b` instead of `v` gives a
+    conjugate of the inverse holonomy. -/
+theorem plaquette_flip_left {U : Connection} (h : ReverseInv U)
+    (v : Fin 8) (b c : Fin 3) :
+    plaquette U (flip v b) b c = (U v b)⁻¹ * (plaquette U v b c)⁻¹ * U v b := by
+  unfold plaquette
+  rw [flip_flip, flip_comm v b c, h (flip v c) b, h v b]
+  group
+
+theorem plaqEnergy_flip_left {U : Connection} (h : ReverseInv U)
+    (v : Fin 8) (b c : Fin 3) :
+    plaqEnergy U (flip v b) b c = plaqEnergy U v b c := by
+  unfold plaqEnergy
+  rw [plaquette_flip_left h]
+  have e : (U v b)⁻¹ * (plaquette U v b c)⁻¹ * U v b
+      = (U v b)⁻¹ * (plaquette U v b c)⁻¹ * ((U v b)⁻¹)⁻¹ := by rw [inv_inv]
+  rw [e, trace_conj_su3, re_trace_inv]
+
+theorem plaqEnergy_flip_right {U : Connection} (h : ReverseInv U)
+    (v : Fin 8) (b c : Fin 3) :
+    plaqEnergy U (flip v c) b c = plaqEnergy U v b c := by
+  rw [← plaqEnergy_swap U (flip v c) b c, plaqEnergy_flip_left h v c b,
+    plaqEnergy_swap]
+
+/-- All four corners of a face give the same energy. -/
+theorem plaqEnergy_corner {U : Connection} (h : ReverseInv U)
+    {v w : Fin 8} {b c : Fin 3}
+    (hw : w = flip v b ∨ w = flip v c ∨ w = flip (flip v b) c) :
+    plaqEnergy U w b c = plaqEnergy U v b c := by
+  rcases hw with rfl | rfl | rfl
+  · exact plaqEnergy_flip_left h v b c
+  · exact plaqEnergy_flip_right h v b c
+  · rw [plaqEnergy_flip_right h, plaqEnergy_flip_left h]
+
+/-- The Wilson action with each of the six faces counted **once**: the two
+    faces in each coordinate plane, each based at its corner whose two in-plane
+    bits are zero.  This is the standard normalization. -/
+def wilsonActionFaces (U : Connection) : ℝ :=
+  (plaqEnergy U 0 0 1 + plaqEnergy U 4 0 1) +
+  (plaqEnergy U 0 0 2 + plaqEnergy U 2 0 2) +
+  (plaqEnergy U 0 1 2 + plaqEnergy U 1 1 2)
+
+/-- **Normalization.**  For a connection whose reversed edges carry the
+    inverse, the corner-summed action is four times the per-face action. -/
+theorem wilsonAction_eq_four_mul_faces {U : Connection} (h : ReverseInv U) :
+    wilsonAction U = 4 * wilsonActionFaces U := by
+  unfold wilsonAction wilsonActionFaces
+  rw [Fin.sum_univ_eight]
+  rw [plaqEnergy_corner h (v := 0) (w := 1) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 2) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 3) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 4) (w := 5) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 4) (w := 6) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 4) (w := 7) (b := 0) (c := 1) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 1) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 4) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 5) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 2) (w := 3) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 2) (w := 6) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 2) (w := 7) (b := 0) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 2) (b := 1) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 4) (b := 1) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 0) (w := 6) (b := 1) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 1) (w := 3) (b := 1) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 1) (w := 5) (b := 1) (c := 2) (by decide),
+    plaqEnergy_corner h (v := 1) (w := 7) (b := 1) (c := 2) (by decide)]
+  ring
+
+/-! ### The cube connection, counted once per face -/
+
+/-- **Once per face, the cube connection has action `8`**: the two `(0,1)`
+    faces contribute `4` each, the other four faces `0`. -/
+theorem cubeConn_wilsonActionFaces :
+    wilsonActionFaces (constConn Prot Sflip) = 8 := by
+  unfold wilsonActionFaces
+  rw [cubeConn_plaqEnergy_01, cubeConn_plaqEnergy_01,
+    plaqEnergy_of_plaquette_one _ _ 0 2 (cubeConn_plaquette_02 _),
+    plaqEnergy_of_plaquette_one _ _ 0 2 (cubeConn_plaquette_02 _),
+    plaqEnergy_of_plaquette_one _ _ 1 2 (cubeConn_plaquette_12 _),
+    plaqEnergy_of_plaquette_one _ _ 1 2 (cubeConn_plaquette_12 _)]
+  norm_num
+
+/-- `constConn` stores the same element on both orientations of an edge, so it
+    is not orientation-consistent: `P` is not its own inverse. -/
+theorem cubeConn_not_reverseInv : ¬ ReverseInv (constConn Prot Sflip) := by
+  intro h
+  have h0 : Prot = Prot⁻¹ := h 0 0
+  have hc : PmatM = star PmatM := congrArg (fun A : SU3 => (A : M3C)) h0
+  rw [Matrix.star_eq_conjTranspose, PmatM_conjTranspose] at hc
+  have h02 := congrFun (congrFun hc 0) 2
+  simp [PmatM] at h02
+
+/-! ### The orientation-consistent version -/
+
+/-- Bit `d` of the vertex label `v`. -/
+def bitOf (v : Fin 8) (d : Fin 3) : Bool := v.val.testBit d.val
+
+theorem bitOf_flip : ∀ (v : Fin 8) (d : Fin 3), bitOf (flip v d) d = !bitOf v d := by
+  decide
+
+theorem bitOf_flip_ne :
+    ∀ (v : Fin 8) (d e : Fin 3), d ≠ e → bitOf (flip v d) e = bitOf v e := by
+  decide
+
+/-- The orientation-consistent version of `constConn`: the edge in direction
+    `d` carries `constConn`'s value when read from its end with bit `d` equal
+    to `0`, and the inverse when read from the other end. -/
+def orientedConn (a b : SU3) : Connection :=
+  fun v d => if bitOf v d then (constConn a b v d)⁻¹ else constConn a b v d
+
+theorem orientedConn_reverseInv (a b : SU3) : ReverseInv (orientedConn a b) := by
+  intro v d
+  unfold orientedConn
+  rw [bitOf_flip]
+  cases bitOf v d <;> simp [constConn]
+
+/-- At a corner whose two in-plane bits are zero, all four edges of the face
+    are read from their `0` end, so `orientedConn` and `constConn` agree there. -/
+theorem plaquette_orientedConn_base (a b : SU3) (v : Fin 8) (d e : Fin 3)
+    (hde : d ≠ e) (hd : bitOf v d = false) (he : bitOf v e = false) :
+    plaquette (orientedConn a b) v d e = plaquette (constConn a b) v d e := by
+  have h1 : bitOf (flip v d) e = false := by rw [bitOf_flip_ne v d e hde, he]
+  have h2 : bitOf (flip v e) d = false := by rw [bitOf_flip_ne v e d hde.symm, hd]
+  simp only [plaquette, orientedConn, hd, he, h1, h2, Bool.false_eq_true, if_false]
+
+theorem plaqEnergy_orientedConn_base (a b : SU3) (v : Fin 8) (d e : Fin 3)
+    (hde : d ≠ e) (hd : bitOf v d = false) (he : bitOf v e = false) :
+    plaqEnergy (orientedConn a b) v d e = plaqEnergy (constConn a b) v d e := by
+  unfold plaqEnergy
+  rw [plaquette_orientedConn_base a b v d e hde hd he]
+
+/-- The orientation-consistent cube connection, once per face: `8`. -/
+theorem orientedConn_wilsonActionFaces :
+    wilsonActionFaces (orientedConn Prot Sflip) = 8 := by
+  unfold wilsonActionFaces
+  rw [plaqEnergy_orientedConn_base _ _ 0 0 1 (by decide) (by decide) (by decide),
+    plaqEnergy_orientedConn_base _ _ 4 0 1 (by decide) (by decide) (by decide),
+    plaqEnergy_orientedConn_base _ _ 0 0 2 (by decide) (by decide) (by decide),
+    plaqEnergy_orientedConn_base _ _ 2 0 2 (by decide) (by decide) (by decide),
+    plaqEnergy_orientedConn_base _ _ 0 1 2 (by decide) (by decide) (by decide),
+    plaqEnergy_orientedConn_base _ _ 1 1 2 (by decide) (by decide) (by decide)]
+  exact cubeConn_wilsonActionFaces
+
+/-- And at every corner: `32 = 4 × 8`. -/
+theorem orientedConn_wilsonAction :
+    wilsonAction (orientedConn Prot Sflip) = 32 := by
+  rw [wilsonAction_eq_four_mul_faces (orientedConn_reverseInv _ _),
+    orientedConn_wilsonActionFaces]
+  norm_num
+
+/-- The orientation-consistent cube connection is not flat either. -/
+theorem orientedConn_not_flat : ¬ IsFlat (orientedConn Prot Sflip) := by
+  intro h
+  have h0 := wilsonAction_of_flat _ h
+  rw [orientedConn_wilsonAction] at h0
+  norm_num at h0
+
 /-! ## Axiom audit -/
 
 #print axioms plaqEnergy_gaugeAct
@@ -208,5 +426,12 @@ theorem cubeConn_not_flat' : ¬ IsFlat (constConn Prot Sflip) := by
 #print axioms cubeConn_plaqEnergy_01
 #print axioms cubeConn_wilsonAction
 #print axioms cubeConn_not_flat'
+#print axioms wilsonAction_eq_four_mul_faces
+#print axioms cubeConn_wilsonActionFaces
+#print axioms cubeConn_not_reverseInv
+#print axioms orientedConn_reverseInv
+#print axioms orientedConn_wilsonActionFaces
+#print axioms orientedConn_wilsonAction
+#print axioms orientedConn_not_flat
 
 end CubeToSU3.Lattice
