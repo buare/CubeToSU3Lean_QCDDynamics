@@ -13,11 +13,15 @@ The Wilson action assigns to each face the quantity
 
 The `3` is `tr 1`, so the contribution vanishes exactly when the holonomy is
 trivial and is otherwise positive.  `wilsonAction` sums it over the
-twenty-four (vertex, plane) pairs of the cube.  **Normalization:** that is six
-faces, *each counted four times* (once from each of its corners).  The
-standard Wilson action counts each face once; that is `wilsonActionFaces`
-below, and for a connection whose reversed edges carry the inverse
-(`ReverseInv`) the two differ by exactly that factor,
+twenty-four (vertex, plane) pairs of the cube.  **Normalization:** that is
+one term for each of the six faces based at each of its four corners.  Only
+under `ReverseInv` (reversed edges carry the inverse) do the four corner terms
+of a face agree, so that each face is *counted four times*; `Connection` does
+not enforce this, and without it the factor can fail (e.g. only the reversed
+edge from vertex `1` in direction `0` carrying `P`, all others `1`: corner sum
+`12`, per-face sum `0`).  The standard Wilson action counts each face once;
+that is `wilsonActionFaces` below, and under `ReverseInv` the two differ by
+exactly that factor,
 
     wilsonAction U = 4 * wilsonActionFaces U        (`wilsonAction_eq_four_mul_faces`).
 
@@ -38,7 +42,8 @@ Each vertex therefore contributes `3 - (-1) = 4`, and
 Counted once per face, the same connection has action `8`: the two faces in the
 `(0,1)` plane contribute `4` each and the other four faces contribute `0`
 (`cubeConn_wilsonActionFaces`).  `32 = 4 × 8` is the corner count, not a
-different answer.
+different answer; for this `constConn` both numbers are computed directly,
+since it does not satisfy `ReverseInv` (next paragraph).
 
 `constConn` itself puts the *same* element on both orientations of an edge, so
 it does not satisfy `ReverseInv` (`cubeConn_not_reverseInv`: `P` is not its own
@@ -71,7 +76,8 @@ Nothing here is a physical claim.
 既不是時空、也裝不下任何強子。這裡不做任何物理計算的宣稱。
 
 `32` 是「每個面在四個角各算一次」的寫法;每面只算一次的標準寫法是 `8`,兩者
-差的就是這個 4 倍。
+差的就是這個 4 倍。一般的 4 倍關係要先有 `ReverseInv`(反向邊帶逆元);沒有它
+時,同一面四個角的值可以不同。
 
 那個作用量(`32` 或 `8`)是這個示範格點上的一個位形的作用量,不是物理量:物理的作用量帶
 著耦合前因子 `β`,而可觀測量是對所有位形的路徑積分平均,不是單一位形的值。
@@ -92,9 +98,11 @@ def plaqEnergy (U : Connection) (v : Fin 8) (b c : Fin 3) : ℝ :=
   3 - (Matrix.trace ((plaquette U v b c : SU3) : M3C)).re
 
 /-- The Wilson action, corner-summed: the three coordinate planes summed over
-    the eight vertices.  Each of the cube's six faces is counted **four
-    times**, once per corner.  `wilsonActionFaces` is the once-per-face
-    version; see `wilsonAction_eq_four_mul_faces`. -/
+    the eight vertices, i.e. each of the cube's six faces based at each of its
+    four corners.  For an arbitrary `Connection` those four terms need not
+    agree; only under `ReverseInv` is each face counted **four times**.
+    `wilsonActionFaces` is the once-per-face version; see
+    `wilsonAction_eq_four_mul_faces`. -/
 def wilsonAction (U : Connection) : ℝ :=
   ∑ v : Fin 8, (plaqEnergy U v 0 1 + plaqEnergy U v 0 2 + plaqEnergy U v 1 2)
 
@@ -295,14 +303,17 @@ theorem plaqEnergy_corner {U : Connection} (h : ReverseInv U)
 
 /-- The Wilson action with each of the six faces counted **once**: the two
     faces in each coordinate plane, each based at its corner whose two in-plane
-    bits are zero.  This is the standard normalization. -/
+    bits are zero.  This is the standard normalization.  Without `ReverseInv`
+    the choice of base corner matters. -/
 def wilsonActionFaces (U : Connection) : ℝ :=
   (plaqEnergy U 0 0 1 + plaqEnergy U 4 0 1) +
   (plaqEnergy U 0 0 2 + plaqEnergy U 2 0 2) +
   (plaqEnergy U 0 1 2 + plaqEnergy U 1 1 2)
 
 /-- **Normalization.**  For a connection whose reversed edges carry the
-    inverse, the corner-summed action is four times the per-face action. -/
+    inverse (`ReverseInv`), the corner-summed action is four times the
+    per-face action.  The hypothesis is needed: without it the factor can
+    fail. -/
 theorem wilsonAction_eq_four_mul_faces {U : Connection} (h : ReverseInv U) :
     wilsonAction U = 4 * wilsonActionFaces U := by
   unfold wilsonAction wilsonActionFaces

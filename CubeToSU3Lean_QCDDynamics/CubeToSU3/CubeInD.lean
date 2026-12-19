@@ -4,8 +4,9 @@ import CubeToSU3.RootMatch
 /-!
 # 立方體藏在 D 的定義裡
 
-The main line to `su(3)` starts from `Core.lean`'s `D` and never imports
-`Cube.lean`.  This file shows that the cube is nevertheless already inside `D`:
+The original main line to `su(3)` (through `SU3Global` to exp surjectivity)
+starts from `Core.lean`'s `D` and never imports `Cube.lean`; the later
+`CubeGeneratesSu3` imports it indirectly, through this file.  This file shows that the cube is nevertheless already inside `D`:
 `D` *is* the matrix of the cross product with a cube vertex.
 
 1. **`D = P - Pᵀ`.**  `P` is the cyclic shift and `P³ = I`, so `P² = P⁻¹ = Pᵀ`

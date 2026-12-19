@@ -8,7 +8,8 @@ branch — `Core → CompactSU3 → CompactSU3Real → SU3Group` — is built en
 the `3 × 3` matrix `D = P - P²`, a cyclic object living on `Z/3`.  The discrete
 branch — `Cube → ClosedWalks / Flavour / YouNian` — is built on the eight-vertex
 hypercube `Q₃`.  No file on the algebraic branch imports `Cube.lean`, so nothing
-in the `su(3)` construction has ever depended on the cube.
+in the `su(3)` construction has ever depended on the cube.  (The later
+`CubeGeneratesSu3` does import it, through `RootMatch` and `CubeInD`.)
 
 This file supplies the missing geometric link, and it is entirely elementary:
 **project the cube along its 乾-坤 body diagonal.**

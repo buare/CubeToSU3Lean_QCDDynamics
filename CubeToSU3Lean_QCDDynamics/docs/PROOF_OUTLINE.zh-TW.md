@@ -33,7 +33,7 @@ Lean 證的是這條路上每一步的數學。「立方體像八正道」「想
 - **稽核檔**：`CheckAll.lean` 有 245 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條；94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條；e433a3c 為 `CubeGeneratesSu3` 新增 5 條、為 `LatticeGauge` 和 `WilsonAction` 的歸一化新增 6 條），`CubeToSU3/Check.lean` 另有 119 條，`CheckCG.lean` 8 條。
 - **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。這份綱領依原始碼整理，撰寫時沒有重新建置。
 
-一個讀者最該先知道的事：**通往 SU(3) 的主線不 import `Cube.lean`，但立方體藏在 D 的定義裡**。主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。所以立方體不是主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。
+一個讀者最該先知道的事：**原本通往 SU(3) 的主線（從 `Core` 經 `SU3Global` 到 exp 滿射）不 import `Cube.lean`，但立方體藏在 D 的定義裡**。這條主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。所以立方體不是這條主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。新的生成定理 `CubeGeneratesSu3`（「轉四」）則不同：它經 `CubeInDSpectrum` → `CubeInD` → `RootMatch` → `QianKunAxis` 間接 import `Cube.lean`（見附錄 A）。
 
 ## 動機
 
@@ -69,7 +69,7 @@ P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點�
 - **D 是繞 (1, 1, 1) 軸的外積**：`D_is_cross`（在 `CrossProduct`）證 D 作用在向量 v 上就是 v × (1, 1, 1)，順序反過來會差一個負號。這條軸就是立方體的乾坤對角線；`CubeInD.D_eq_crossMat_kun` 更直接證出 D 這個矩陣就是坤頂點 (−1, −1, −1) 的外積矩陣，`D_eq_P_sub_transpose` 則證 D = P − Pᵀ。
 - **D 的平方很乾淨**：`D_squared` 證 D² = −3I + J（J 是全 1 矩陣），所以 D 在垂直於軸的平面上像一個放大了 √3 倍的 90° 旋轉。
 
-同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，通往 SU(3) 的主線不 import 它，但如上所說，D 本身就是和立方體頂點的外積。
+同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，原本通往 SU(3) 的 exp 滿射那條鏈不 import 它（新的 `CubeGeneratesSu3` 會間接 import），但如上所說，D 本身就是和立方體頂點的外積。
 
 ## 承：把 D 搬進 su(3) 和 SU(3)
 
@@ -93,7 +93,7 @@ P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點�
 
 ### 轉一：D 取指數，回到立方體的旋轉 P
 
-e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明它還會回到 P：`exp_theta_DmatM` 證 exp(θ·DmatM) = PmatM，θ = 2π/(3√3)。符號在這裡寫清楚：令 P(x, y, z) = (y, z, x)（就是 `Cube.P` 的矩陣），則 D = P − P²；`LinkFromD` 的 `DmatM` 是 −D（`Dc_eq_neg_DmatM`），`LatticeNonFlat` 的 `PmatM` 是 P⁻¹ = P²（`PmatM_eq_PcycC_sq`），所以這個定理說的是 exp(−θD) = P⁻¹，`CubeGeneratesSu3.exp_theta_Dc` 把同一件事寫成 exp(θD) = P。這和「起」的兩個性質對得上：D 是放大 √3 倍、繞乾坤軸的 90° 旋轉，取 θ 倍再取指數，正好是繞同一軸轉 120°。所以立方體的對稱 P 是 su(3) 裡一個元素生成的，格點上的連結變數可以直接由 D 給出。
+e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是從 P 做出來的，而 `LinkFromD` → `ExpStage1` → `ExpStage2` 證明它還會回到 P：`exp_theta_DmatM` 證 exp(θ·DmatM) = PmatM，θ = 2π/(3√3)。符號在這裡寫清楚：令 P(x, y, z) = (y, z, x)（就是 `Cube.P` 的矩陣），則 D = P − P²；`LinkFromD` 的 `DmatM` 是 −D（`Dc_eq_neg_DmatM`），`LatticeNonFlat` 的 `PmatM` 是 P⁻¹ = P²（`PmatM_eq_PcycC_sq`），所以這個定理說的是 exp(−θD) = P⁻¹，`CubeGeneratesSu3.exp_theta_Dc` 把同一件事寫成 exp(θD) = P。這和「起」的兩個性質對得上：D 是放大 √3 倍、繞乾坤軸的 90° 旋轉，取 θ 倍再取指數，正好是繞同一軸轉 120°。所以立方體的對稱 P 是 su(3) 裡一個元素生成的，格點上循環方向的連結變數可以直接由 e^(−θD) = P⁻¹ 給出；「合」那個不平坦的場在第二方向用的是半轉 S，不是 D 的指數。
 
 ### 轉二：立方體的六個頂點就是 A₂ 的六個根
 
@@ -132,7 +132,7 @@ D 自己只是 su(3) 的一個方向。由 D 造出的 B = i(D² + 2·1) = i(J �
 
 - **連續的規範場**（`GaugeTheory`、`QCDKinematics` → `QCDDynamics` → `GaugeGlobal` → `GaugeLocal`）：`Ad_bracketR` 證伴隨作用保持括號，`fieldStrength_gauge_covariant` 證場強對常數規範變換共變，`mc_antiHermitian` 證局部規範變換的 Maurer–Cartan 形式反厄米。
 - **立方體當格點**（`LatticeGauge` → `LatticeNonFlat` → `WilsonAction`）：`plaquette_gaugeAct` 證小方塊和樂隨規範變換共軛，`trace_plaquette_gaugeAct` 證它的跡不變，`pureGauge_isFlat` 證純規範聯絡處處平坦。
-- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。歸一化要說清楚：`wilsonAction` 對 8 個頂點 × 3 個平面求和，六個面每個在四個角各算一次；每面只算一次的標準寫法是 8（`cubeConn_wilsonActionFaces`），兩個 (0,1) 平面的面各貢獻 4，其餘四面是 0。`Connection` 把一條稜的兩個方向分開存，型別並不強制反向邊帶逆元；這個約定現在是謂詞 `ReverseInv`。`constConn` 不滿足它（`cubeConn_not_reverseInv`），滿足它的 `orientedConn` 給出同樣的 8 和 32（`orientedConn_wilsonActionFaces`、`orientedConn_wilsonAction`；一般情形是 `wilsonAction_eq_four_mul_faces`）。兩種寫法的曲率都來自 P 與 S 不交換。加上「轉一」的 exp(θD) = P，這個場的連結變數就是由 D 生成的。
+- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。歸一化要說清楚：`wilsonAction` 對 8 個頂點 × 3 個平面求和，也就是每個面以它的四個角為起點各取一項；每面只算一次的標準寫法是 `wilsonActionFaces`，這個場的值是 8（`cubeConn_wilsonActionFaces`），兩個 (0,1) 平面的面各貢獻 4，其餘四面是 0。「每面算四次」、也就是角點和等於 4 × 每面和，要先有 `ReverseInv`（反向邊帶逆元）：`Connection` 把一條稜的兩個方向分開存，型別並不強制這件事，沒有它時同一面四個角的值未必相同。例如只讓頂點 1 沿方向 0 的那條反向邊取 P、其餘全取 I，角點和是 12，每面和是 0。一般的四倍關係 `wilsonAction_eq_four_mul_faces` 就以 `ReverseInv` 為前提。`constConn` 不滿足它（`cubeConn_not_reverseInv`），它的 32 和 8 是分別直接算出來的；滿足它的 `orientedConn` 給出同樣的 8 和 32（`orientedConn_wilsonActionFaces`、`orientedConn_wilsonAction`）。兩種寫法的曲率都來自 P 與 S 不交換。連結變數是這樣來的：循環方向的連結由 e^(−θD) 給出（`PmatM` = P⁻¹，見「轉一」），第二方向取立方體半轉 S = diag(1, −1, −1)。S 不是 D 的指數：e^(tD) 固定乾坤軸，S 會把這條軸移開。
 - **往物理的延伸**（`RGBridge`、`CG/*`、`DimensionlessComparison`）：從 `Core` 的八個矩陣算出 C_A/T_F = 6、C_A/C_F = 9/4、3β₀ = 33 − 2n_f。一圈係數 11/3、4/3 是當輸入用的，檔案自己寫明不是立方體定理。
 
 ### 用到哪些物理公理
@@ -244,7 +244,7 @@ flowchart TB
   CubeS4 --> WeylS4
 ```
 
-箭頭表示 import（依 e433a3c 各檔的 `import` 行畫出）。「主線」是通往 SU(3) 與格點規範的那一串；「旁支」都建在 `Cube` 上、不被主線用到；「獨立模組」各自單獨成立。`WeylS4` 同時接 `WeylReal` 和 `CubeS4`，就是「轉三」把兩個 24 元群證成同一個 S₄ 的地方。`CubeGeneratesSu3` 同時接旁支的 `CubeInDSpectrum` 和主線的 `ExpStage2`、`SU3SpectralStage5`，就是「轉四」用立方體的對稱生成整個 su(3) 的地方。
+箭頭表示 import（依 e433a3c 各檔的 `import` 行畫出）。「主線」是通往 SU(3) 與格點規範的那一串；「旁支」都建在 `Cube` 上，主線不用它們，只有下面說的 `CubeGeneratesSu3` 經 `CubeInDSpectrum` 接到旁支；「獨立模組」各自單獨成立。`WeylS4` 同時接 `WeylReal` 和 `CubeS4`，就是「轉三」把兩個 24 元群證成同一個 S₄ 的地方。`CubeGeneratesSu3` 同時接旁支的 `CubeInDSpectrum` 和主線的 `ExpStage2`、`SU3SpectralStage5`，就是「轉四」用立方體的對稱生成整個 su(3) 的地方。
 
 ## 附錄 B：逐模組的主要定理
 
@@ -302,7 +302,7 @@ flowchart TB
 | --- | --- | --- |
 | `LatticeGauge` | `plaquette_gaugeAct`、`trace_plaquette_gaugeAct`、`pureGauge_isFlat`、`isFlat_gaugeAct`、`gaugeAct_reverseInv` | 小方塊和樂隨規範共軛，跡不變；純規範聯絡平坦；平坦性是規範不變的；「反向邊帶逆元」是謂詞 `ReverseInv`，型別不強制，規範變換保持它 |
 | `LatticeNonFlat` | `cubeConn_not_flat`、`cubeConn_not_pureGauge`、`Prot_Sflip_ne` | 用 P 和 S = diag(1, −1, −1) 做的常數聯絡不平坦，在任何規範下都不是純規範 |
-| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction`、`wilsonAction_eq_four_mul_faces`、`cubeConn_wilsonActionFaces` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用按角點求和 = 32（每面算四次），每面算一次 = 8 |
+| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction`、`wilsonAction_eq_four_mul_faces`、`cubeConn_wilsonActionFaces` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用按角點求和 = 32，每面算一次 = 8；一般的「角點和 = 4 × 每面和」要有 `ReverseInv` |
 | `LinkFromD`、`ExpStage1`、`ExpStage2` | `DmatM_antiHermitian`、`DmatM_cube_eq`、`exp_theta_DmatM` | `DmatM`（= −D）反厄米、`DmatM`³ = −3·`DmatM`；exp(θ·DmatM) = PmatM = P⁻¹，也就是 exp(θD) = P，θ = 2π/(3√3) |
 
 ### 檢驗、否定與帳本（多數建在 `Cube` 上；`Anomalies` 不 import 專案其他檔）
