@@ -22,7 +22,7 @@
 
 - **起**：取立方體投影上繞軸 120° 的轉動 P，做出 D，證明它就是和立方體頂點的外積。
 - **承**：把 D 搬進 su(3)，取指數得到 SU(3)，也就是所有可能的哈密頓量和時間演化。
-- **轉**：回頭驗證立方體真的在裡面：演化 e^(θD) 回到立方體的轉動 P，六個頂點是 A₂ 的根，點群是 S₄；而且立方體的對稱共軛 D 和 B = i(J − 1)，就生成整個 su(3)，取指數打滿 SU(3)（`cube_generates_SU3`）。
+- **轉**：回頭驗證立方體真的在裡面：演化 e^(θD) 回到立方體的轉動 P，六個頂點是 A₂ 的根，點群在 su(3) 上的作用是 S₄；而且立方體的對稱共軛 D 和 B = i(J − 1)，就生成整個 su(3)，取指數打滿 SU(3)（`cube_generates_SU3`）。
 - **合**：每條邊配一個時間演化，立方體就成了承載 SU(3) 規範場的格點。
 
 Lean 證的是這條路上每一步的數學。「立方體像八正道」「想湊出 Hψ = Eψ」是作者的動機，不是物理主張；README 自己也說貢獻是「組織方式」加上「形式化驗證」，不宣稱推出新物理。
@@ -101,7 +101,7 @@ e^(θD) 就是哈密頓量 H = iD 走了時間 θ 的演化 e^(−iHθ)。D 是�
 - **對上根**（`RootMatch`）：`adjoint_eigenvalue_is_root` 證這六個頂點正好是對應生成元在伴隨表示下的特徵值，也就是 SU(3) 的根系統 A₂。
 - **對上權**（`Weights`）：`tensor_cube_decomposition` 證 3 ⊗ 3 ⊗ 3 的權重分解成 10 + 8 + 8 + 1，`octet_roots_eq_cube_roots` 證八重態的根就是立方體的根。
 
-### 轉三：立方體的對稱群就是 S₄
+### 轉三：立方體對稱在 su(3) 上的作用就是 S₄
 
 「承」第 5 步留下一個 24 元群。另一個獨立的檔 `CubeS4` 在四條體對角線上證了 ⟨P, X, T⟩ ≅ S₄（X = diag(1, −1, −1)，T 交換後兩個座標）。037cfbe 新增的 `WeylS4` 把這兩件事接成一件：
 
@@ -132,7 +132,7 @@ D 自己只是 su(3) 的一個方向。由 D 造出的 B = i(D² + 2·1) = i(J �
 
 - **連續的規範場**（`GaugeTheory`、`QCDKinematics` → `QCDDynamics` → `GaugeGlobal` → `GaugeLocal`）：`Ad_bracketR` 證伴隨作用保持括號，`fieldStrength_gauge_covariant` 證場強對常數規範變換共變，`mc_antiHermitian` 證局部規範變換的 Maurer–Cartan 形式反厄米。
 - **立方體當格點**（`LatticeGauge` → `LatticeNonFlat` → `WilsonAction`）：`plaquette_gaugeAct` 證小方塊和樂隨規範變換共軛，`trace_plaquette_gaugeAct` 證它的跡不變，`pureGauge_isFlat` 證純規範聯絡處處平坦。
-- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。歸一化要說清楚：`wilsonAction` 對 8 個頂點 × 3 個平面求和，也就是每個面以它的四個角為起點各取一項；每面只算一次的標準寫法是 `wilsonActionFaces`，這個場的值是 8（`cubeConn_wilsonActionFaces`），兩個 (0,1) 平面的面各貢獻 4，其餘四面是 0。「每面算四次」、也就是角點和等於 4 × 每面和，要先有 `ReverseInv`（反向邊帶逆元）：`Connection` 把一條稜的兩個方向分開存，型別並不強制這件事，沒有它時同一面四個角的值未必相同。例如只讓頂點 1 沿方向 0 的那條反向邊取 P、其餘全取 I，角點和是 12，每面和是 0。一般的四倍關係 `wilsonAction_eq_four_mul_faces` 就以 `ReverseInv` 為前提。`constConn` 不滿足它（`cubeConn_not_reverseInv`），它的 32 和 8 是分別直接算出來的；滿足它的 `orientedConn` 給出同樣的 8 和 32（`orientedConn_wilsonActionFaces`、`orientedConn_wilsonAction`）。兩種寫法的曲率都來自 P 與 S 不交換。連結變數是這樣來的：循環方向的連結由 e^(−θD) 給出（`PmatM` = P⁻¹，見「轉一」），第二方向取立方體半轉 S = diag(1, −1, −1)。S 不是 D 的指數：e^(tD) 固定乾坤軸，S 會把這條軸移開。
+- **不平凡的場**：`cubeConn_not_flat` 和 `cubeConn_not_pureGauge` 用 P⁻¹ 和 S = diag(1, −1, −1) 在立方體上做一個聯絡，證它在任何規範下都不平坦；`cubeConn_wilsonAction` 算出它的 Wilson 作用是 32。歸一化要說清楚：`wilsonAction` 對 8 個頂點 × 3 個平面求和，也就是每個面以它的四個角為起點各取一項；每面只算一次的標準寫法是 `wilsonActionFaces`，這個場的值是 8（`cubeConn_wilsonActionFaces`），兩個 (0,1) 平面的面各貢獻 4，其餘四面是 0。若滿足 `ReverseInv`（反向邊帶逆元），則同一面四個角點的貢獻相同，「每面算四次」、也就是角點和等於 4 × 每面和就成立。這是充分條件，不是必要條件：`Connection` 把一條稜的兩個方向分開存，型別並不強制這件事，沒有它時同一面四個角的值未必相同，但也可能碰巧相同。例如只讓頂點 1 沿方向 0 的那條反向邊取 P、其餘全取 I，角點和是 12，每面和是 0。一般的四倍關係 `wilsonAction_eq_four_mul_faces` 就以 `ReverseInv` 為前提。`constConn` 不滿足它（`cubeConn_not_reverseInv`），它的 32 和 8 是分別直接算出來的，32 = 4 × 8 在這裡是碰巧成立；滿足它的 `orientedConn` 給出同樣的 8 和 32（`orientedConn_wilsonActionFaces`、`orientedConn_wilsonAction`）。兩種寫法的曲率都來自 P⁻¹ 與 S 不交換。連結變數是這樣來的：循環方向的連結由 e^(−θD) 給出（`PmatM` = P⁻¹，見「轉一」），第二方向取立方體半轉 S = diag(1, −1, −1)。S 不是 D 的指數：e^(tD) 固定乾坤軸，S 會把這條軸移開。
 - **往物理的延伸**（`RGBridge`、`CG/*`、`DimensionlessComparison`）：從 `Core` 的八個矩陣算出 C_A/T_F = 6、C_A/C_F = 9/4、3β₀ = 33 − 2n_f。一圈係數 11/3、4/3 是當輸入用的，檔案自己寫明不是立方體定理。
 
 ### 用到哪些物理公理
@@ -301,8 +301,8 @@ flowchart TB
 | 模組 | 代表定理 | 白話陳述 |
 | --- | --- | --- |
 | `LatticeGauge` | `plaquette_gaugeAct`、`trace_plaquette_gaugeAct`、`pureGauge_isFlat`、`isFlat_gaugeAct`、`gaugeAct_reverseInv` | 小方塊和樂隨規範共軛，跡不變；純規範聯絡平坦；平坦性是規範不變的；「反向邊帶逆元」是謂詞 `ReverseInv`，型別不強制，規範變換保持它 |
-| `LatticeNonFlat` | `cubeConn_not_flat`、`cubeConn_not_pureGauge`、`Prot_Sflip_ne` | 用 P 和 S = diag(1, −1, −1) 做的常數聯絡不平坦，在任何規範下都不是純規範 |
-| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction`、`wilsonAction_eq_four_mul_faces`、`cubeConn_wilsonActionFaces` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用按角點求和 = 32，每面算一次 = 8；一般的「角點和 = 4 × 每面和」要有 `ReverseInv` |
+| `LatticeNonFlat` | `cubeConn_not_flat`、`cubeConn_not_pureGauge`、`Prot_Sflip_ne` | 用 P⁻¹ 和 S = diag(1, −1, −1) 做的常數聯絡不平坦，在任何規範下都不是純規範 |
+| `WilsonAction` | `wilsonAction_gaugeAct`、`wilsonAction_of_flat`、`cubeConn_wilsonAction`、`wilsonAction_eq_four_mul_faces`、`cubeConn_wilsonActionFaces` | Wilson 作用規範不變、平坦時為零；上述聯絡的作用按角點求和 = 32，每面算一次 = 8；若滿足 `ReverseInv`，則「角點和 = 4 × 每面和」 |
 | `LinkFromD`、`ExpStage1`、`ExpStage2` | `DmatM_antiHermitian`、`DmatM_cube_eq`、`exp_theta_DmatM` | `DmatM`（= −D）反厄米、`DmatM`³ = −3·`DmatM`；exp(θ·DmatM) = PmatM = P⁻¹，也就是 exp(θD) = P，θ = 2π/(3√3) |
 
 ### 檢驗、否定與帳本（多數建在 `Cube` 上；`Anomalies` 不 import 專案其他檔）
