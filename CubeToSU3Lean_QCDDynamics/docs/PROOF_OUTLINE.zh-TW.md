@@ -4,7 +4,7 @@
 
 > 繁體中文版 · [English version](PROOF_OUTLINE.en.md)
 >
-> 這份綱領對照的原始碼版本是 commit 94547cf。文中每個定理名、檔名都在原始碼裡逐一找過；英文版是同一份內容的忠實翻譯，定理名、檔名與 commit 對照完全一致。
+> 這份綱領對照的原始碼版本是 commit e433a3c。文中每個定理名、檔名都在原始碼裡逐一找過；英文版是同一份內容的忠實翻譯，定理名、檔名與 commit 對照完全一致。
 >
 > 全文順著作者的動機寫：從立方體出發，想湊出薛丁格形式 Hψ = Eψ。起承轉合是這條路上的四段，每一段開頭都先說「為什麼走這一步」。
 
@@ -16,22 +16,22 @@
 
 1. **找一個藏著立方體的算子。** 主線的種子 D = P − P² 逐格就是和坤頂點 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`）。它把乾、坤送到零，把其他六個頂點送到 A₂ 六個根的兩倍（`CubeInD.cube_in_D`）。
 2. **把它寫成哈密頓量。** H = iD 是厄米矩陣；乾坤軸是零能量態，另外兩個能階是 −√3 和 +√3（`CubeInDSpectrum.H_spectrum`）。
-3. **問所有這種哈密頓量構成什麼。** 把所有 3×3 無跡的厄米哈密頓量 H 都換成 −iH，得到的就是李代數 su(3)；它們產生的時間演化構成李群 SU(3)。立方體的點群作用在 su(3) 上，恰好是 S₄。
+3. **問所有這種哈密頓量構成什麼。** 把所有 3×3 無跡的厄米哈密頓量 H 都換成 −iH，得到的就是李代數 su(3)；它們產生的時間演化構成李群 SU(3)。立方體的點群作用在 su(3) 上，恰好是 S₄。反過來，用立方體的對稱去共軛 D 和由它造出的 B = i(J − 1)，就生成整個 su(3)（`CubeGeneratesSu3.cubeLieClosure_eq_su3`）。
 
 起承轉合就是這條路的四段：
 
 - **起**：取立方體投影上繞軸 120° 的轉動 P，做出 D，證明它就是和立方體頂點的外積。
 - **承**：把 D 搬進 su(3)，取指數得到 SU(3)，也就是所有可能的哈密頓量和時間演化。
-- **轉**：回頭驗證立方體真的在裡面：演化 e^(θD) 回到立方體的轉動 P，六個頂點是 A₂ 的根，點群是 S₄。
+- **轉**：回頭驗證立方體真的在裡面：演化 e^(θD) 回到立方體的轉動 P，六個頂點是 A₂ 的根，點群是 S₄；而且立方體的對稱共軛 D 和 B = i(J − 1)，就生成整個 su(3)，取指數打滿 SU(3)（`cube_generates_SU3`）。
 - **合**：每條邊配一個時間演化，立方體就成了承載 SU(3) 規範場的格點。
 
 Lean 證的是這條路上每一步的數學。「立方體像八正道」「想湊出 Hψ = Eψ」是作者的動機，不是物理主張；README 自己也說貢獻是「組織方式」加上「形式化驗證」，不宣稱推出新物理。
 
-- **對象**：本 repo 的 `main`，commit 94547cf（新增 `CubeInD`、`CubeInDSpectrum`、`CubeQubits` 三個模組和「動機」一節；前一個證明上的里程碑是 037cfbe 新增的 `WeylS4`）。
-- **規模**：`CubeToSU3/` 底下 67 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
+- **對象**：本 repo 的 `main`，commit e433a3c（新增 `CubeGeneratesSu3`：立方體的對稱共軛 D 和 B = i(J − 1)，這些共軛的實李閉包就是整個 su(3)，見「轉四」；`LatticeGauge` 新增謂詞 `ReverseInv`，`WilsonAction` 補上每面算一次的歸一化。之前證明上的里程碑是 94547cf 新增的 `CubeInD`、`CubeInDSpectrum`、`CubeQubits`，以及 037cfbe 新增的 `WeylS4`）。
+- **規模**：`CubeToSU3/` 底下 68 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
 - **工具鏈**：Lean v4.16.0、Mathlib v4.16.0。
-- **稽核檔**：`CheckAll.lean` 有 234 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條，94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條），`CubeToSU3/Check.lean` 另有 120 條，`CheckCG.lean` 8 條。
-- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。這份綱領依原始碼整理，撰寫時沒有重新建置。
+- **稽核檔**：`CheckAll.lean` 有 245 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條；94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條；e433a3c 為 `CubeGeneratesSu3` 新增 5 條、為 `LatticeGauge` 和 `WilsonAction` 的歸一化新增 6 條），`CubeToSU3/Check.lean` 另有 119 條，`CheckCG.lean` 8 條。
+- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。這份綱領依原始碼整理，撰寫時沒有重新建置。
 
 一個讀者最該先知道的事：**通往 SU(3) 的主線不 import `Cube.lean`，但立方體藏在 D 的定義裡**。主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。所以立方體不是主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。
 
@@ -44,7 +44,7 @@ Lean 證的是這條路上每一步的數學。「立方體像八正道」「想
 1. **找一個藏著立方體的算子。** D = P − Pᵀ 逐格就是和坤頂點 (−1, −1, −1) 的外積，也就是 D v = v × (1, 1, 1)（`D_eq_crossMat_kun`、`D_eq_P_sub_transpose`）。
 2. **把它變成哈密頓量的形式。** D 是實的反對稱矩陣，所以 H = iD 是厄米矩陣，可以寫成 Hψ = Eψ，時間演化 e^(−iHt) = e^(Dt)（`H_isHermitian`）。
 3. **解出能階。** 乾坤軸 (1, 1, 1) 是零能量態（`H_mulVec_axis`）；另外兩個態是三個座標輪換的傅立葉模 (1, ω, ω²) 和 (1, ω², ω)，ω = (−1 + i√3)/2，能量分別是 −√3 和 +√3（`H_spectrum`），√3 正好是 (1, 1, 1) 的長度。立方體其餘六個點被 D 送到垂直於軸的平面上，是 A₂ 的六個根的兩倍（`cube_in_D`），在 e^(Dt) 之下一起繞軸轉。
-4. **再長出 su(3) 和 SU(3)。** 這就是下面「起承轉合」的內容。
+4. **再走到 su(3) 和 SU(3)。** D 自己只是 su(3) 的一個方向；要長出整個 su(3)，還要用立方體的對稱去共軛 D 和由它造出的 B（「轉四」）。這就是下面「起承轉合」的內容。
 
 ### 另一條路與開放的方向
 
@@ -62,7 +62,7 @@ Lean 證的是這條路上每一步的數學。「立方體像八正道」「想
 
 **為什麼走這一步。** 要湊出 Hψ = Eψ，先要一個算子，而且它得帶著立方體。八正道的影子是沿乾坤軸看下去的六邊形，六邊形最自然的對稱是繞軸轉 120°，也就是把座標輪換一次的 P。所以從 P 出發做算子，再證明做出來的 D 真的就是立方體頂點的外積。
 
-要回答的問題是：只拿一個整數 3×3 矩陣當種子，能不能一步一步建出 su(3)、SU(3) 和格點規範場，而且每一步都讓 Lean 檢查過。這個種子是 D = P − P²。
+要回答的問題是：只拿一個整數 3×3 矩陣當種子，能不能一步一步把它搬進 su(3)、SU(3) 和格點規範場，而且每一步都讓 Lean 檢查過。這個種子是 D = P − P²。
 
 P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點上的循環，轉三次回到原處（`P_cubed`：P³ = I）。D 是「往前轉一次」減「往前轉兩次」（`D_eq_P_sub_P_sq`）。這個差有兩個好性質，都在 `Core` 裡用整數算完：
 
@@ -71,7 +71,7 @@ P 是把座標 (x, y, z) 轉成 (y, z, x) 的置換矩陣，也就是三個點�
 
 同一層還有根鏈 [E₀₁, E₁₂] = E₀₂ 這類整數交換子（`E01_E12` 等三條）。`Core` 只用 Lean 核心、全部用 `decide` 跑完，整個證明就從這幾行整數等式開始。立方體本身（八個頂點 {0, 1}³，也就是八卦）在 `Cube` 裡，通往 SU(3) 的主線不 import 它，但如上所說，D 本身就是和立方體頂點的外積。
 
-## 承：把 D 搭成 su(3) 和 SU(3)
+## 承：把 D 搬進 su(3) 和 SU(3)
 
 **為什麼走這一步。** 有了 H = iD，下一個問題是：這種哈密頓量住在什麼空間裡，它產生的時間演化 e^(Dt) 又住在哪裡。3×3 無跡的反厄米矩陣（乘上 i 就是無跡的厄米哈密頓量）構成 su(3)，時間演化構成 SU(3)。所以這一段把 D 搬進 su(3)，再取指數到 SU(3)，並確認每一個演化都打得到。
 
@@ -142,7 +142,7 @@ D 自己只是 su(3) 的一個方向。由 D 造出的 B = i(D² + 2·1) = i(J �
 - **`PhysicsInputs` 的 8 條**：`pi_holonomy`、`flavor_dictionary`、`born_rule`、`p_wave_phase_space`、`chirality`、`color_factor`、`weak_direction`、`discretization`。只有帳本定理 `physical_ledger` 用到它們，而且只是用「且」把它們接起來，型別都是不透明的 `Prop`，推不出任何數學內容。
 - **`AnomalyLedger` 的 3 條**：`family_dictionary`、`chirality_dictionary`、`center_phase_dictionary`，沒有任何定理用到。
 
-`CheckAll.lean` 的 234 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
+`CheckAll.lean` 的 245 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
 
 ### 主張的邊界
 
@@ -244,7 +244,7 @@ flowchart TB
   CubeS4 --> WeylS4
 ```
 
-箭頭表示 import（依 94547cf 各檔的 `import` 行畫出）。「主線」是通往 SU(3) 與格點規範的那一串；「旁支」都建在 `Cube` 上、不被主線用到；「獨立模組」各自單獨成立。`WeylS4` 同時接 `WeylReal` 和 `CubeS4`，就是「轉三」把兩個 24 元群證成同一個 S₄ 的地方。
+箭頭表示 import（依 e433a3c 各檔的 `import` 行畫出）。「主線」是通往 SU(3) 與格點規範的那一串；「旁支」都建在 `Cube` 上、不被主線用到；「獨立模組」各自單獨成立。`WeylS4` 同時接 `WeylReal` 和 `CubeS4`，就是「轉三」把兩個 24 元群證成同一個 S₄ 的地方。`CubeGeneratesSu3` 同時接旁支的 `CubeInDSpectrum` 和主線的 `ExpStage2`、`SU3SpectralStage5`，就是「轉四」用立方體的對稱生成整個 su(3) 的地方。
 
 ## 附錄 B：逐模組的主要定理
 
@@ -402,4 +402,4 @@ README 列的四條物理字典，每一條都拆成兩半：左欄是 Lean 已�
 
 README 另外強調：有限組合結構只能給無因次比值，任何有因次的數都至少要一個外部尺度。`DimensionlessComparison` 裡 g_s(M_Z) ≈ 1.2177 是代入的 PDG 校準值，不是立方體的定理。
 
-來源：專案的 [README](../README.md)、[`CheckAll.lean`](../CheckAll.lean) 與 [`CubeToSU3/`](../CubeToSU3/) 底下各模組原始碼（commit 94547cf）。
+來源：專案的 [README](../README.md)、[`CheckAll.lean`](../CheckAll.lean) 與 [`CubeToSU3/`](../CubeToSU3/) 底下各模組原始碼（commit e433a3c）。
