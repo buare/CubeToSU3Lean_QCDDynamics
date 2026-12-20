@@ -155,6 +155,31 @@ The README's "Exact claim boundary" sorts the claims into three kinds:
 
 So the proof concludes with "a machine-verified mathematical structure, plus a written-out physical dictionary"; it does not claim to derive new physics from the cube.
 
+### Testable predictions: the future value of this framework
+
+Beyond the machine-verified mathematics, the project has written down in advance, in `notes/preregistration/`, a few values of neutrino mixing, together with what result would count as a refutation. This is the predictive part of the framework, and where its future value lies: if experiments measure these values, the way this framework organizes things from the cube has some descriptive power for the real world.
+
+| Prediction | Value | Waiting for | Source |
+|---|---|---|---|
+| P1: solar angle | sin²θ₁₂ = 0.3184 (band 0.3171–0.3196) | JUNO | `PREREGISTRATION_TM1.md` |
+| P2: θ₂₃ versus δ | a curve; for example sin²θ₂₃ = 0.50 gives δ = 90° or 270°; within the current range of θ₂₃, CP must be violated | DUNE, Hyper-K | `PREREGISTRATION_TM1.md` |
+| P3: maximal θ₂₃ and maximal CP violation | sin²θ₂₃ = 1/2, δ = 90° or 270° (which one is not predicted) | DUNE, Hyper-K | `PREREGISTRATION_TM1_v2.md` |
+
+**What Lean proves and what it does not.**
+
+- Lean proves the group theory behind them: `CubeS4` proves that the cube's ⟨P, X⟩ ≅ A₄ (`act_onto_A4`) and ⟨P, X, T⟩ ≅ S₄ (`act_onto_S4`), and `GA_sub` proves that T is not in ⟨P, X⟩.
+- None of the three values is a Lean theorem. The step from the TM1 hypothesis to 0.3184 and to the θ₂₃–δ curve was done in the preregistration files with sympy symbolic computation and numerical checks. P3 adds a new assumption (rule R: in the cube's basis the neutrino mass matrix is real) and is computed by `wuxing_cp_sign.py`. "These modes are the physical flavours" is, in Lean, only the opaque axiom `flavor_dictionary`, from which no number follows.
+- The `CG/Flavor.lean` cited by the preregistration (`tri_bimaximal` and other theorems) is not in this repo, so those orthogonality and tribimaximal-mixing theorems cannot currently be found in the repo.
+
+**How to read an experimental result.** The criteria were written in the preregistration files in advance.
+
+- **Refutation**: if the published 3σ interval for sin²θ₁₂ does not overlap [0.3171, 0.3196] at all (F1), or the published two-dimensional 3σ allowed region in (sin²θ₂₃, δ) does not meet the TM1 curve band at all (F2), TM1 is refuted, and P3 falls with it. If sin²θ₂₃ = 0.5 is excluded at 3σ, or the 3σ region contains neither (0.5, 90°) nor (0.5, 270°) (F3a, F3b), P3 is refuted, but that excludes only rule R and leaves TM1 untouched.
+- **Agreement**: counts only as supporting evidence, not as confirmation. The preregistration says plainly that a single result can only let a prediction "survive"; deviations at 1σ or 2σ do not count as refutation either.
+
+**Honest disclosure (from the preregistration files).** TM1 and μ–τ reflection symmetry are already in the literature (for example Albright and Rodejohann 2009); what is new here is only that they come from objects on the cube. P1 was chosen after seeing the data, from two candidates, TM1 and TM2, and the preregistration itself says it counts only as half a prediction; P2 is the core. P3 is not blind to existing data, only to DUNE, Hyper-K and the global fits after JUNO. The first JUNO result recorded at registration was sin²θ₁₂ = 0.3092 ± 0.0087, 1.1σ from P1; the preregistration estimates that if the central value stays at 0.309 and the error shrinks to about ±0.0016, F1 holds at more than 5σ, and that this is the earliest verdict possible.
+
+These predictions use hypotheses outside Lean, so they do not change the claim boundary above: Lean verifies the group structure, and the predictions are the part built on it that is handed to experiment. The proton lifetime is also waiting for Hyper-K, but the notes say it cannot be registered before a scalar is chosen, so it is not a preregistered prediction.
+
 ## Unfinished and open parts
 
 The largest gap is at the continuum field-theory end: local gauge covariance, deriving the Yang–Mills equations from an action, and quantization are not yet there. At the mathematical-skeleton end, only a few "connect to Mathlib" jobs remain.
@@ -183,7 +208,7 @@ Principal bundles, the Minkowski metric, the Clifford relations of the γ matric
 
 ### Open questions in the notes (`notes/OPEN_ITEMS.md`)
 
-- **Waiting for data**: the preregistered sin²θ₁₂ = 0.3184 (waiting for JUNO), sin²θ₂₃ = 1/2 and δ = 90° or 270° (waiting for DUNE, Hyper-K), the proton lifetime.
+- **Waiting for data (the predictive content of this framework)**: the preregistered sin²θ₁₂ = 0.3184 (waiting for JUNO), sin²θ₂₃ = 1/2 and δ = 90° or 270° (waiting for DUNE, Hyper-K). This is where the project's future value lies, and the part that experiment can refute; see "Testable predictions". The proton lifetime is also waiting for Hyper-K, but it cannot be registered before a scalar is chosen.
 - **Needing new assumptions, not just more computation**: connecting 五行 (the five phases) or 大卦 (the large hexagram scheme) to observables (in the dictionary, 大卦 is reduced to the parity of six lines), why "the weight row" is kept, what breaks "leptons as the fourth colour", and so on.
 - **Original files not found**: `Flavor.lean`, `Generations.lean` and `T_not_mem`, mentioned in the preregistration, are not in the repo.
 
