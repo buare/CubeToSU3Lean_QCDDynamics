@@ -1,5 +1,47 @@
 # Verification status
 
+## Current status (main, through v1.2.2)
+
+The sections below this one are a **historical record** from the September 2026
+assembly. Some of their statements are out of date: in particular,
+unconditional exponential surjectivity is now proved (`expSU3_surjective` in
+`CubeToSU3/SU3SpectralStage5.lean`), and the project no longer uses
+`native_decide`. Read them as history, not as the current state.
+
+Current state:
+
+- **Last full rebuild:** commit `c69b802`. The author ran the full `lake build`
+  and `lake env lean CheckAll.lean` locally; the audit output contains no
+  `sorryAx`. Commits after `c69b802` up to `d8ea37f` (v1.2.2) change only
+  documentation, notes and `CITATION.cff`; no `.lean` file, toolchain or
+  manifest changed.
+- **Audit files:** `CheckAll.lean` (245 `#print axioms`), `CubeToSU3/Check.lean`
+  (119), `CheckCG.lean` (8).
+- **Axioms:** mathematical theorems depend only on `propext`,
+  `Classical.choice` and `Quot.sound`. The 11 declared `axiom`s (8 in
+  `PhysicsInputs.lean`, 3 in `AnomalyLedger.lean`) are used by no
+  mathematical theorem.
+
+To reproduce, from the repository root:
+
+```bash
+cd CubeToSU3Lean_QCDDynamics          # the Lake project is this nested folder
+lake exe cache get                    # prebuilt Mathlib at the pinned revision
+lake build
+lake env lean CubeToSU3/Check.lean
+lake env lean CheckAll.lean
+lake env lean CheckCG.lean
+```
+
+Do not run `lake update`: it would move Mathlib off the revision pinned in
+`lake-manifest.json`. Read the complete output; a run counts only if every
+command exits with status zero, no line starts with `error:`, and no audited
+declaration lists `sorryAx`.
+
+---
+
+## Historical record (September 2026)
+
 ## QCD-dynamics extension — 2026-09-11
 
 Two new source modules are included by the root import and sampled by the

@@ -115,12 +115,14 @@ and read the `#print axioms` output.
 
 ## Building
 
-Requirements: <!-- TODO --> Lean `v4.X.X` (see `lean-toolchain`), Mathlib at the
-commit pinned in `lake-manifest.json`.
+Requirements: Lean `v4.16.0` (pinned in `lean-toolchain`; `elan` installs it
+automatically) and Mathlib `v4.16.0` at the revision pinned in
+`lake-manifest.json`. The Lake project is the nested folder
+`CubeToSU3Lean_QCDDynamics/` inside the repository, so `cd` into it first.
 
 ```bash
-git clone <!-- TODO: repository URL -->
-cd CubeToSU3
+git clone https://github.com/buare/CubeToSU3Lean_QCDDynamics.git
+cd CubeToSU3Lean_QCDDynamics/CubeToSU3Lean_QCDDynamics   # the Lake project
 lake exe cache get   # download prebuilt Mathlib
 lake build
 lake env lean CubeToSU3/Check.lean   # axiom audit of headline results
