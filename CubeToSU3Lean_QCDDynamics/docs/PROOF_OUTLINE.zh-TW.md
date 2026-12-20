@@ -31,7 +31,7 @@ Lean 證的是這條路上每一步的數學。「立方體像八正道」「想
 - **規模**：`CubeToSU3/` 底下 68 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
 - **工具鏈**：Lean v4.16.0、Mathlib v4.16.0。
 - **稽核檔**：`CheckAll.lean` 有 245 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條；94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條；e433a3c 為 `CubeGeneratesSu3` 新增 5 條、為 `LatticeGauge` 和 `WilsonAction` 的歸一化新增 6 條），`CubeToSU3/Check.lean` 另有 119 條，`CheckCG.lean` 8 條。
-- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。這份綱領依原始碼整理，撰寫時沒有重新建置。
+- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。之後只改註解和文件的 c69b802 也在本機重跑過整包 `lake build` 和 `CheckAll.lean`，稽核輸出沒有 `sorryAx`。這份綱領依原始碼整理，撰寫時沒有重新建置。
 
 一個讀者最該先知道的事：**原本通往 SU(3) 的主線（從 `Core` 經 `SU3Global` 到 exp 滿射）不 import `Cube.lean`，但立方體藏在 D 的定義裡**。這條主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。所以立方體不是這條主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。新的生成定理 `CubeGeneratesSu3`（「轉四」）則不同：它經 `CubeInDSpectrum` → `CubeInD` → `RootMatch` → `QianKunAxis` 間接 import `Cube.lean`（見附錄 A）。
 
