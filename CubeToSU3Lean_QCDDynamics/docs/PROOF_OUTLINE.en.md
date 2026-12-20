@@ -10,20 +10,21 @@
 
 ## Overview
 
-This outline describes a road from the cube to SU(3).
+This outline describes a road from the cube to SU(3). In one sentence:
 
-The starting point is an observation: projected onto a plane along the 乾坤 (Qian–Kun) axis, the cube becomes a regular hexagon with two points at the centre, which looks very much like the eightfold way of particle classification. So the cube's eight points are taken as a quantum clue, and the aim is to put the cube into the Schrödinger form Hψ = Eψ. Going toward that aim takes three steps:
+> **From the cube's cyclic rotation, build the three-level Hamiltonian H = iD, and from H build H² − 2I. Conjugate these two Hamiltonians by four of the cube's symmetries, turn them into anti-Hermitian generators and take the real Lie closure: the result is all of su(3), whose exponentials fill SU(3).**
 
-1. **Find an operator with the cube inside it.** The seed of the main line, D = P − P², is, entry by entry, the matrix of the cross product with the vertex 坤 (−1, −1, −1) (`CubeInD.D_eq_crossMat_kun`). It sends 乾 and 坤 to zero, and the other six vertices to twice the six roots of A₂ (`CubeInD.cube_in_D`).
-2. **Write it as a Hamiltonian.** H = iD is Hermitian; the 乾坤 axis is the zero-energy state, and the other two energy levels are −√3 and +√3 (`CubeInDSpectrum.H_spectrum`).
-3. **Ask what all such Hamiltonians form.** Replace every 3×3 traceless Hermitian Hamiltonian H by −iH, and what you get is the Lie algebra su(3); the time evolutions they generate form the Lie group SU(3). The cube's point group, acting on su(3), is exactly S₄. Conversely, conjugating D and the B = i(J − 1) built from it by the cube's symmetries generates all of su(3) (`CubeGeneratesSu3.cubeLieClosure_eq_su3`).
+| Part | What this step does | Lean theorems |
+|---|---|---|
+| **Motivation** | Projected onto a plane along the 乾坤 (Qian–Kun) axis, the cube is a regular hexagon with two points at the centre, which looks very much like the eightfold way of particle classification. So the question is: can the cube be put into the Schrödinger form Hψ = Eψ? | This step poses the question; it is not a theorem |
+| **Opening (起)** | Take P, the cube's 120° turn about the Qian–Kun axis, and build D = P − P². D is the cross product with the vertex 坤 (−1, −1, −1); it sends 乾 and 坤 to zero, and the other six vertices to twice the six roots of A₂. | `D_eq_P_sub_P_sq`, `CubeInD.D_eq_crossMat_kun`, `CubeInD.cube_in_D` |
+| **Development (承)** | H = iD is a concrete three-level system: the Qian–Kun axis has energy 0, and the other two levels are −√3 and +√3. Widen the question to all 3×3 traceless Hermitian matrices (multiplied by −i, these form su(3)), so su(3) becomes the target to generate; then establish that the exponential map from all of su(3) onto SU(3) is surjective, as the tool. | `CubeInDSpectrum.H_spectrum`, `expSU3_surjective` |
+| **Turn (轉)** | The key step of the proof. From H build a second traceless Hermitian matrix H₂ = H² − 2I, which satisfies −iH₂ = B = i(D² + 2I). Conjugate D and B by the identity and the three half-turns about the coordinate axes; the real Lie closure of these eight matrices is all of su(3). With exp surjectivity, every element of SU(3) is the exponential of an element of this closure. | `CubeGeneratesSu3.cubeLieClosure_eq_su3`, `cube_generates_SU3` |
+| **Conclusion (合)** | Use the resulting SU(3) as the link group of a lattice: put P⁻¹, S = diag(1, −1, −1) and I in the three directions, and get a non-flat connection that no change of gauge removes and whose Wilson action can be computed directly. This is an application of the group structure built before. | `cubeConn_not_flat`, `cubeConn_not_pureGauge`, `cubeConn_wilsonAction` |
 
-The four parts are the four stretches of this road:
+The H₂ step is an algebraic rewrite: `D_squared` gives D² = −3I + J, so H² − 2I = −D² − 2I = I − J, and −i(I − J) = i(J − I) = B. In Lean the corresponding statement is `Bc_eq_I_smul` (B = i(D² + 2·1)); there is no separate theorem named for H₂.
 
-- **Opening (起)**: take P, the 120° turn about the axis of the cube's projection, build D from it, and prove D is the cross product with a cube vertex.
-- **Development (承)**: carry D into su(3) and exponentiate to SU(3), i.e. all possible Hamiltonians and time evolutions.
-- **Turn (轉)**: go back and verify that the cube really is inside: the evolution e^(θD) returns the cube rotation P, the six vertices are the roots of A₂, and the point group acts on su(3) as S₄; moreover the cube's symmetries, conjugating D and B = i(J − 1), generate all of su(3), whose exponentials fill SU(3) (`cube_generates_SU3`).
-- **Conclusion (合)**: assign a time evolution to every edge, and the cube becomes a lattice carrying an SU(3) gauge field.
+In the body, the turn is split into four parts. Turns one to three confirm that the cube was inside su(3) all along: the evolution e^(θD) returns the cube rotation P, the six vertices are the roots of A₂, and the image of the full point group acting on su(3) is S₄. Turn four is the main theorem: starting from the cube, it generates all of su(3). The generation proof uses only four symmetries, the identity and the three half-turns about the coordinate axes; S₄ describes the action of the full point group, which is a separate fact.
 
 What Lean proves is the mathematics of every step on this road. "The cube looks like the eightfold way" and "trying to put it into Hψ = Eψ" are the author's motivation, not physical claims; the README itself says the contribution is "the organization" plus "machine verification", and does not claim to derive new physics.
 
@@ -71,9 +72,9 @@ P is the permutation matrix that sends coordinates (x, y, z) to (y, z, x), that 
 
 The same layer has integer commutators such as the root chain [E₀₁, E₁₂] = E₀₂ (`E01_E12` and two others). `Core` uses only the Lean core and runs entirely by `decide`; the whole proof starts from these few lines of integer equations. The cube itself (the eight vertices {0, 1}³, i.e. the eight trigrams) is in `Cube`; the original exp-surjectivity chain to SU(3) does not import it (the new `CubeGeneratesSu3` imports it indirectly), but, as noted above, D itself is the cross product with a cube vertex.
 
-## Development (承): carrying D into su(3) and SU(3)
+## Development (承): putting D in su(3) and establishing exp from su(3) onto SU(3)
 
-**Why this step.** With H = iD in hand, the next question is: what space do such Hamiltonians live in, and where do the time evolutions e^(Dt) they generate live? The 3×3 traceless anti-Hermitian matrices (multiplied by i, these are the traceless Hermitian Hamiltonians) form su(3), and the time evolutions form SU(3). So this part carries D into su(3), exponentiates to SU(3), and confirms that every evolution is reached.
+**Why this step.** With H = iD in hand, the next question is: what space do such Hamiltonians live in, and where do the time evolutions e^(Dt) they generate live? The 3×3 traceless anti-Hermitian matrices (multiplied by i, these are the traceless Hermitian Hamiltonians) form su(3), and the time evolutions form SU(3). So this part puts D in su(3), widens the target to all of su(3), and proves that exponentiating su(3) reaches every element of SU(3); "turn four" uses exactly this exp surjectivity.
 
 The work of this part is to carry the same integer D upward unchanged, proving at each change of number system that "what was carried over is still the original". There are no new ideas here, only one layer of foundation after another.
 
@@ -85,9 +86,9 @@ The work of this part is to carry the same integer D upward unchanged, proving a
 
 Up to this point, su(3) and SU(3) are built from textbook definitions, and the cube is just a set of symmetries acting on them.
 
-## Turn (轉): the cube was inside su(3) all along
+## Turn (轉): all of su(3) grown from the cube
 
-**Why this step.** The su(3) and SU(3) built in the "development" follow textbook definitions, and the cube is still only a set of symmetries outside them. The motivation says the eight points are a clue, so one has to go back and verify that the clue really is inside: does the Schrödinger evolution, run for some time, return to the cube's rotation? Are the six points of the eightfold-way shadow really the roots? What group does the cube's point group form when it acts on su(3)? The first three turns answer these three questions; the fourth asks whether the cube's symmetries, acting on D, reach all of su(3).
+**Why this step.** The su(3) and SU(3) built in the "development" follow textbook definitions, and the cube is still only a set of symmetries outside them. The motivation says the eight points are a clue, so one has to go back and verify that the clue really is inside: does the Schrödinger evolution, run for some time, return to the cube's rotation? Are the six points of the eightfold-way shadow really the roots? What group does the cube's point group form when it acts on su(3)? The first three turns answer these three questions; the fourth is the key step of the whole proof: do the cube's symmetries, acting on D and on the B built from it, reach all of su(3)?
 
 There are four turns. Each proves that "the cube" and "su(3)", two things that started out separate, are the same thing.
 
@@ -112,9 +113,9 @@ Step 5 of the "development" left a 24-element group. A separate file, `CubeS4`, 
 
 These are all explicitly written group isomorphisms and rely on no assumptions beyond the standard axioms. After the three turns, the cube is no longer an analogy off to the side: its rotation is generated by su(3), its vertices are the roots of su(3), and its symmetry group, acting on su(3), is exactly S₄.
 
-### Turn four: the cube's symmetries generate all of su(3)
+### Turn four: the cube's symmetries generate all of su(3) (main theorem)
 
-D alone is one direction of su(3). B = i(D² + 2·1) = i(J − 1) is built from D and commutes with it, so the Lie closure of D and B is only two-dimensional (`Dc_mul_Bc_comm`). `CubeGeneratesSu3` shows that the cube's own symmetries supply the rest. Take the four diagonal sign flips of determinant +1, Q = diag(q₁, q₂, q₃) (the identity and the three half-turns about the coordinate axes), conjugate first, then take the Lie closure: `cubeLieClosure_eq_su3` proves that the real Lie closure of the eight matrices Q D Q⁻¹ and Q B Q⁻¹ is all of su(3). The proof is constructive.
+D alone is one direction of su(3). B = i(D² + 2·1) = i(J − 1) is built from D and commutes with it, so the Lie closure of D and B is only two-dimensional (`Dc_mul_Bc_comm`). In terms of Hamiltonians, D = −iH and B = −i(H² − 2I), so both come from the same H. `CubeGeneratesSu3` shows that the cube's own symmetries supply the rest. Take the four diagonal sign flips of determinant +1, Q = diag(q₁, q₂, q₃) (the identity and the three half-turns about the coordinate axes), conjugate first, then take the Lie closure: `cubeLieClosure_eq_su3` proves that the real Lie closure of the eight matrices Q D Q⁻¹ and Q B Q⁻¹ is all of su(3). The proof is constructive.
 
 1. (Q X Q⁻¹)ᵢⱼ = qᵢqⱼXᵢⱼ, and the four flips satisfy q₁q₂q₃ = 1, so weighting Q X Q⁻¹ by qᵢqⱼ and averaging over the four flips keeps only the (i, j) and (j, i) entries.
 2. On D this gives the three real antisymmetric directions Aᵢⱼ = Eᵢⱼ − Eⱼᵢ (up to a sign that is absorbed); on B it gives the three imaginary symmetric directions Bᵢⱼ = i(Eᵢⱼ + Eⱼᵢ).
@@ -124,7 +125,7 @@ That is 3 + 3 + 2 = 8. Combined with the unconditional `expSU3_surjective`, `cub
 
 ## Conclusion (合): gathered into an SU(3) gauge field on the cube
 
-**Why this step.** A single Hψ = Eψ describes a three-level system in one place. To let the whole cube take part, assign a time evolution, that is, an element of SU(3), to every edge; these are exactly the link variables of a lattice gauge field. At this point the cube has gone from the shadow of the eightfold way to a lattice carrying an SU(3) gauge field.
+**Why this step.** A single Hψ = Eψ describes a three-level system in one place. To let the whole cube take part, assign a time evolution, that is, an element of SU(3), to every edge; these are exactly the link variables of a lattice gauge field. At this point the cube has gone from the shadow of the eightfold way to a lattice carrying an SU(3) gauge field. This part is an application of the group structure obtained before, not part of the generation proof itself.
 
 The conclusion is: the cube can serve as a lattice carrying an SU(3) gauge field, and there is a field, built from the cube's own symmetries, that no change of gauge can remove. Up to this step everything is a mathematical theorem; physics appears only at the end, in the form of a ledger.
 
