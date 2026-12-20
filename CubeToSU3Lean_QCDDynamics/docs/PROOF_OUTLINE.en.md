@@ -90,7 +90,7 @@ Up to this point, su(3) and SU(3) are built from textbook definitions, and the c
 
 **Why this step.** The su(3) and SU(3) built in the "development" follow textbook definitions, and the cube is still only a set of symmetries outside them. The motivation says the eight points are a clue, so one has to go back and verify that the clue really is inside: does the Schrödinger evolution, run for some time, return to the cube's rotation? Are the six points of the eightfold-way shadow really the roots? What group does the cube's point group form when it acts on su(3)? The first three turns answer these three questions; the fourth is the key step of the whole proof: do the cube's symmetries, acting on D and on the B built from it, reach all of su(3)?
 
-There are four turns. Each proves that "the cube" and "su(3)", two things that started out separate, are the same thing.
+There are four turns. Each builds a bridge between "the cube" and "su(3)", two things that started out separate: the first three establish correspondences of rotations, roots and group actions, and the fourth proves that the real Lie closure of the generators built from the cube is all of su(3).
 
 ### Turn one: exponentiating D returns the cube rotation P
 
