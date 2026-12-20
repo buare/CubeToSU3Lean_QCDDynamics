@@ -7,6 +7,7 @@
 | `PREREGISTRATION_TM1.md` | v1：TM1 的 P1（sin²θ₁₂ = 0.3184）、P2（θ₂₃–δ 曲線）與判準 F1、F2 |
 | `PREREGISTRATION_TM1_v2.md` | v2：P3（sin²θ₂₃ = 1/2、δ = 90° 或 270°）與判準 F3a、F3b |
 | `wuxing_cp_sign.py` | v2 的腳本，SHA-256 和 v2 檔內登記的值相同 |
+| `ERRATUM_TM1_F2.md` | 勘誤：v1 的 F2 特例只在 sin²θ₂₃ 約 0.40–0.60 內成立；判讀改用二維曲線帶的主判準 F2。原檔不改 |
 
 SHA-256：
 
