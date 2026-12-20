@@ -16,8 +16,8 @@ authors:
 doi: "10.5281/zenodo.22878861"
 repository-code: "https://github.com/buare/CubeToSU3Lean_QCDDynamics"
 license: Apache-2.0
-version: "1.2.0"
-date-released: "2026-12-19"
+version: "1.2.1"
+date-released: "2026-12-20"
 keywords:
   - Lean 4
   - Mathlib
