@@ -64,6 +64,7 @@ import CubeToSU3.WeylS4
 import CubeToSU3.CubeInDSpectrum
 import CubeToSU3.HermitianCommutant
 import CubeToSU3.CubeGeneratesSu3
+import CubeToSU3.FlavourA4
 
 /-!
 # CubeToSU3 complete import root

@@ -184,6 +184,7 @@ Modules added or extended since the first release (the table in
 | `DaguaCube.lean` | 玄空大卦 and the 先天 circle as finite-geometry theorems on `(Z/2)³ × (Z/2)³`, Lean core only |
 | `CubeS4.lean` | `⟨P, X⟩ ≅ A₄` and `⟨P, X, T⟩ ≅ S₄` as explicit isomorphisms on the four body diagonals, Lean core only |
 | `WeylS4.lean` | The 24-element image of `WeylReal` ≅ `⟨P, X, T⟩` of `CubeS4` ≅ S₄: explicit group isomorphisms, via the action on the four body diagonals |
+| `FlavourA4.lean` | the cube's `A₄ = ⟨P, X⟩` on a triplet: `3 ⊗ 3 = 1 ⊕ 1′ ⊕ 1″ ⊕ 3_s ⊕ 3_a` with each singlet once and the triplet twice, the only fully invariant mass term is `a₁b₁ + a₂b₂ + a₃b₃`, the triplet is irreducible; every `XT`-invariant mass matrix has `(0,1,1)` as an eigenvector, and `U_ω†(0,1,1)/√2` has squared moduli `(2/3, 1/6, 1/6)` (the TM1 column). Mathematics only; which mass state is `ν₁` and that the cube is the flavour group are inputs |
 | `CheckAll.lean` | `#print axioms` for every theorem of the newer modules; run with `lake env lean CheckAll.lean` |
 
 `CubeToSU3.lean` imports every shipped module except `CubeToSU3.Check` (it

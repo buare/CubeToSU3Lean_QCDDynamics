@@ -168,7 +168,8 @@ README 的「Exact claim boundary」把主張分成三類：
 **哪些是 Lean 證的，哪些不是。**
 
 - Lean 證的是背後的群論：`CubeS4` 證立方體的 ⟨P, X⟩ ≅ A₄（`act_onto_A4`）、⟨P, X, T⟩ ≅ S₄（`act_onto_S4`），`GA_sub` 證 T 不在 ⟨P, X⟩ 裡。
-- 三個數值本身都不是 Lean 定理。從假說 TM1 推到 0.3184 和 θ₂₃–δ 曲線，是登記檔裡用 sympy 符號計算和數值檢查做的；P3 另外加了一條新假設（規則 R：在立方體的基底下，微中子質量矩陣是實數矩陣），由 `wuxing_cp_sign.py` 算出。「這些模式就是物理的味」在 Lean 裡只是不透明的公理 `flavor_dictionary`，推不出任何數字。
+- `FlavourA4` 補上 TM1 那一步用到的表示論，基底和 repo 一致（P(x, y, z) = (y, z, x)、X = diag(1, −1, −1)、XT(x, y, z) = (x, −z, −y)，由 `P_eq_cube`、`X_eq_cube`、`XT_eq_cube` 對照 `CubeS4` 的頂點表）：3 ⊗ 3 = 1 ⊕ 1′ ⊕ 1″ ⊕ 3_s ⊕ 3_a，單態各出現一次、三重態出現兩次（`tensor_decomposition`、`singletForm_iff`、`tripletMap_iff`），所以完全不變的質量項只有 a₁b₁ + a₂b₂ + a₃b₃（`invariant_form_iff`）；每個 XT 不變的質量矩陣都以 (0, 1, 1) 為本徵向量（`XT_invariant_eigen`），(0, 1, 1) 張出 XT 的整個 −1 本徵空間（`XT_odd_iff`），沿它的單位向量經過 U_ω = V/√3 之後，平方模長是 (2/3, 1/6, 1/6)（`tm1_first_column`）；關係式 (R1) 是 `tm1_sin_sq_theta12`。有兩步仍是輸入：沿 (0, 1, 1) 的質量態是 ν₁（TM1 的選擇），以及帶電輕子的混合是 U_ω（殘餘對稱 ⟨P⟩）。
+- 三個數值本身都不是 Lean 定理。TM1 第一直行和關係式 (R1) 現在是 Lean 定理（`FlavourA4`），但代入量到的 θ₁₃ 得到 0.3184，以及 θ₂₃–δ 曲線 (R2)，是登記檔裡用 sympy 符號計算和數值檢查做的；P3 另外加了一條新假設（規則 R：在立方體的基底下，微中子質量矩陣是實數矩陣），由 `wuxing_cp_sign.py` 算出。「這些模式就是物理的味」在 Lean 裡只是不透明的公理 `flavor_dictionary`，推不出任何數字。
 - 登記檔引用的 `CG/Flavor.lean`（`tri_bimaximal` 等定理）不在本 repo 裡，所以那幾條正交與三雙最大混合的定理，目前在 repo 裡查不到。
 
 **怎麼判讀實驗結果。** 判準在登記檔裡事先寫好。
@@ -366,6 +367,7 @@ flowchart TB
 | `CG/LatticeLaplacian` | `laplacian_eigen`、`spectrum_multiplicities` | 立方體圖 Q₃ 的拉普拉斯本徵值 0、2、4、6，重數 1、3、3、1 |
 | `DaguaCube` | `pub_matches`、`he_shi`、`yuan_parity`、`shells`、`circ_opposite`、`compl_exactly_512`、`xor_layers`、`zong_not_xor` | 卦運 = N(上卦 XOR 下卦) 與公開分運表 64 卦全符；合十、上下元 = 奇偶；與對角子群互補的子空間恰好 512 個；只有 XOR 乾把 3 與 3̄ 整層互換；綜卦不是 XOR |
 | `CubeS4` | `respects_cuo`、`act_hom`、`act_injective`、`act_onto_S4`、`act_onto_A4`、`iso_summary` | 群作用在四條體對角線上：⟨P, X⟩ 一一對應 12 個偶置換（≅ A₄），⟨P, X, T⟩ 一一對應全部 24 個置換（≅ S₄），不用到群的分類定理 |
+| `FlavourA4` | `tensor_decomposition`、`singletForm_iff`、`tripletMap_iff`、`commutant_PX`、`XT_invariant_eigen`、`tm1_first_column`、`flavour_step_summary` | 立方體 A₄ 的 3 ⊗ 3 分解成 1 ⊕ 1′ ⊕ 1″ ⊕ 3 ⊕ 3；每個 XT 不變的質量矩陣都以 (0, 1, 1) 為本徵向量，U_ω†(0, 1, 1)/√2 的平方模長是 (2/3, 1/6, 1/6)，即 TM1 第一直行（數學對應，不是物理主張） |
 | `PhysicsInputs` | `physical_ledger` | 把 8 條物理公理收成一張帳本（下一節） |
 
 ## 附錄 C：公理稽核與主張邊界明細
