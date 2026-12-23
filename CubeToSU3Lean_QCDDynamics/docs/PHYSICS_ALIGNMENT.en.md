@@ -38,7 +38,7 @@ The Lean theorem names below all come from files in this repository; the numbers
 | | Physics line | Group-theory line | Junction: coefficients |
 |:--|:--|:--|:--|
 | Energy levels | classical energy plus the de Broglie and Planck relations gives the Schrödinger equation, then discretised to a three-site ring | $`Z_3`$ cyclic symmetry, $`[H,P]=0`$ | $`H = a\,\mathbb{1} + bP + \overline{b} P^2`$, 3 real coefficients; the cube's $`H=i\cdot D`$ leaves 1 |
-| Colour | the Lorentz force leads to minimal coupling and local phase invariance, then to Maxwell and Yang–Mills; quantum corrections give running | SU(3) gauge symmetry, gluons in the adjoint **8** | pure glue leaves 1 coupling $`g`$; the group factors in $`\beta_0`$ are pure numbers |
+| Colour | the Lorentz force leads to minimal coupling and local phase invariance, then to Maxwell and Yang–Mills; quantum corrections give running | SU(3) gauge symmetry, gluons in the adjoint **8** | pure glue with $`\theta_{\mathrm{YM}} = 0`$ leaves 1 coupling $`g`$; the group factors in $`\beta_0`$ are pure numbers |
 | Flavour | the mass term becomes a mass matrix; diagonalising it gives the mixing matrix and neutrino oscillation; the coefficients obey running ODEs | $`A_4`$, $`S_4`$ and the residual symmetries $`\langle P\rangle`$, $`\langle XT\rangle`$ | given $`\theta_{13}`$, the mixing angles keep 1 continuous freedom ($`\theta_{23}`$ and $`\delta`$ along a curve); masses need a chosen mass term |
 
 ## Chapter 1　Tools common to both lines
@@ -384,14 +384,16 @@ As long as the number of quark flavours $`n_f \le 16`$, $`\beta_0 > 0`$ and the 
 
 | Invariant term | Meaning | Coefficient |
 |:--|:--|:--|
-| $`F^a_{\mu\nu}F^{a\,\mu\nu}`$ | gluon kinetic term | $`1/g^2`$ |
+| $`F^a_{\mu\nu}F^{a\,\mu\nu}`$ | gluon kinetic term | $`1/g^2`$ (in the rescaled form, see below) |
 | $`\overline{\psi}_q\, i\gamma^\mu D_\mu\psi_q`$ | quark kinetic term and coupling | normalisation, no new coefficient |
 | $`\overline{\psi}_q\psi_q`$ | quark mass | six $`m_q`$ |
 | $`F^a_{\mu\nu}\tilde F^{a\,\mu\nu}`$ | θ term ($`\tilde F^{a\,\mu\nu} = \tfrac12\epsilon^{\mu\nu\rho\sigma}F^a_{\rho\sigma}`$ is the dual field strength) | $`\overline{\theta}`$ (experimentally below $`10^{-10}`$) |
 
+**Converting between the two forms.** 3A puts $`g`$ in $`D_\mu`$ and $`F^a_{\mu\nu}`$, with $`-\tfrac14`$ in front of the kinetic term. Rescaling the field to $`A'^a_\mu = g A^a_\mu`$, the covariant derivative becomes $`D_\mu = \partial_\mu - i A'^a_\mu T^a`$, the field strength $`F'^a_{\mu\nu} = g F^a_{\mu\nu}`$ no longer contains $`g`$, and the kinetic term becomes $`-\tfrac{1}{4g^2}F'^a_{\mu\nu}F'^{a\,\mu\nu}`$. The coefficient $`1/g^2`$ in the table refers to this form; the two forms describe the same theory.
+
 Group theory also says what cannot be written: a gluon mass term $`A^a_\mu A^{a\,\mu}`$ is not gauge invariant, so gluons are massless. This is a "prohibition" from the group-theory line that the physics line cannot derive.
 
-**Counting coefficients.** Full QCD has 8 coefficients: $`g`$, six quark masses, $`\overline{\theta}`$. Pure glue has only 1: $`g`$.
+**Counting coefficients.** Full QCD has 8 coefficients: $`g`$, six quark masses, $`\overline{\theta}`$. Pure glue has two, $`g`$ and $`\theta_{\mathrm{YM}}`$; with $`\theta_{\mathrm{YM}} = 0`$ only the coupling $`g`$ is left.
 
 **Pure numbers from the group.** The relative strengths of the three-gluon and four-gluon vertices are fixed by $`f^{abc}`$; the colour factors are $`C_F = 4/3`$ (Casimir of the fundamental), $`C_A = 3`$ (adjoint) and $`T_F = 1/2`$.
 
@@ -430,7 +432,7 @@ The script checks this with random $`X`$: at $`\epsilon = 0.01`$ the ratio of th
 
 The $`\alpha_s(m_\tau)`$ extracted from τ decays lies roughly between 0.31 and 0.33 (for a formal comparison, consult the latest PDG); the two-loop value falls inside.
 
-**Dimensional transmutation.** Pure glue has a single coefficient $`g`$, and since $`g`$ runs, it is equivalent to an energy scale $`\Lambda`$ (a one-loop estimate $`\Lambda^{(5)} \approx 88`$ MeV, for illustration only). The conclusion: in a world of pure glue every dimensionless ratio, for example glueball mass ratios, is locked by the group and the equations, and every dimensionful number needs only one scale. Actually computing the proton mass needs large-scale lattice calculations, which this environment cannot do.
+**Dimensional transmutation.** With $`\theta_{\mathrm{YM}} = 0`$, pure glue has a single coefficient $`g`$, and since $`g`$ runs, it is equivalent to an energy scale $`\Lambda`$ (a one-loop estimate $`\Lambda^{(5)} \approx 88`$ MeV, for illustration only). The conclusion: under this premise, in a world of pure glue every dimensionless ratio, for example glueball mass ratios, is locked by the group and the equations, and every dimensionful number needs only one scale. Actually computing the proton mass needs large-scale lattice calculations, which this environment cannot do.
 
 ## Chapter 4　Flavour: mass matrices, diagonalisation and running
 
@@ -588,13 +590,25 @@ $`|U_{\mu1}|^2 = 1/6`$ then gives the relation between $`\theta_{23}`$ and $`\de
 
 These two tables agree with P1 and P2 as preregistered in `notes/preregistration/PREREGISTRATION_TM1.md`, and they use no energy scale at all. That is why this prediction can wait for JUNO's verdict. Note that once $`\theta_{13}`$ is given, the first relation fixes $`\theta_{12}`$, while the second only ties $`\theta_{23}`$ and $`\delta`$ to a curve along which they can still move; so the mixing angles keep 1 continuous freedom (Majorana phases aside).
 
+Two things matter when reading these results. First, use the registration's main criterion F2: whether the published two-dimensional $`3\sigma`$ region in $`(\sin^2\theta_{23}, \delta)`$ is completely disjoint from the TM1 band (including the $`3\sigma`$ width of $`\theta_{13}`$). The "special case of F2" listed in the original registration cannot be used over its whole range: by the same formulas, at $`\sin^2\theta_{23} = 0.30`$ or $`0.70`$ TM1 requires only $`|\sin\delta| \approx 0.28`$, which `notes/preregistration/ERRATUM_TM1_F2.md` already corrects. Second, the P1 value 0.3184 is what TM1 gives once the measured $`\theta_{13}`$ (mainly from reactor experiments) is substituted; the registration discloses that TM1 was chosen from two candidates, TM1 and TM2, after the data had been seen, so P1 counts only as half a prediction, and it is the P2 curve that was never adjusted to data.
+
 **Masses need a chosen mass term.** A general $`XT`$-invariant symmetric complex matrix has 7 real parameters, against 7 quantities: 3 masses, $`\theta_{13}`$, $`\theta_{23}`$ or $`\delta`$, and two Majorana phases. The masses are not predicted at all. To get predictions one must choose a specific mass term, for example a minimal choice [Assumption H-TM1min]:
 
 ```math
 M_\nu = a\,\mathbb 1 + b\,E_{23} + c\,N,\qquad E_{23} = \begin{pmatrix}0&0&0\\0&0&1\\0&1&0\end{pmatrix},\qquad N = \begin{pmatrix}0&1&-1\\1&0&0\\-1&0&0\end{pmatrix}
 ```
 
-5 real parameters, fitted to four inputs ($`\Delta m^2_{21}`$, $`\Delta m^2_{31}`$, $`\sin^2\theta_{13}`$, $`\sin^2\theta_{23}`$), leave one degree of freedom, so what it gives are lower bounds (normal ordering): $`m_1 \ge 13`$ meV, $`\sum m \ge 81`$ meV. This is a model added in the notes, not a prediction of the preregistration.
+That is 5 real parameters ($`a`$ real, $`b`$ and $`c`$ complex), fitted to four inputs [Input]: $`\Delta m^2_{21} = 7.49\times10^{-5}\ \mathrm{eV}^2`$, $`\Delta m^2_{31} = 2.513\times10^{-3}\ \mathrm{eV}^2`$, $`\sin^2\theta_{13} = 0.0220`$, and $`\sin^2\theta_{23}`$ set to 0.45, 0.50 and 0.56 in turn, normal ordering. All four inputs must be matched exactly at these central values (residuals below $`10^{-6}`$), with no experimental uncertainties included; in addition, the TM1 column with $`|U_{e1}|^2 = 2/3`$ must belong to $`\nu_1`$. With 5 parameters and 4 equations the solution set is a curve, so the masses have no single value, only lower bounds.
+
+**How the bounds were found.** Least-squares fits from 1500 random starting points collect all exact solutions, and the smallest $`m_1`$ among them is taken; with the $`\Delta m^2`$ fixed, $`\sum m`$ increases with $`m_1`$, so its lower bound is at the same point. A second, independently written program (different random numbers, a Levenberg–Marquardt solver, plus a check that fixes $`m_1`$ and bisects for the smallest feasible value) gives the same result:
+
+| $`\sin^2\theta_{23}`$ | lower bound on $`m_1`$ | lower bound on $`\sum m`$ |
+|:--|:--|:--|
+| 0.45 | 13.5 meV | 81.5 meV |
+| 0.50 | 13.2 meV | 80.8 meV |
+| 0.56 | 13.7 meV | 81.8 meV |
+
+So at these three values of $`\theta_{23}`$, $`m_1 \ge 13`$ meV and $`\sum m`$ is about 81 meV or more (80.8 meV at 0.50). These are bounds from a numerical search: random starts find no smaller solution, but there is no analytic proof; and only central values were used, so the experimental uncertainties of the inputs would move the bounds, which was not computed here. This is a model added in the notes, not a prediction of the preregistration.
 
 **Does running change 0.3184?** Look at the RG equation in Step 6 of 4A. The $`\alpha_\kappa\,\kappa`$ term is proportional to $`\kappa`$ itself; it changes only the overall size, not the eigenvectors, so it leaves the mixing angles alone. Again, "diagonalisation sees only the shape". Only the $`C(Y_e^\dagger Y_e)`$ term differs between generations; it is dominated by $`y_\tau^2/16\pi^2`$, which is small. A one-loop estimate running from $`2\times10^{16}`$ GeV down to $`M_Z`$:
 
@@ -615,11 +629,11 @@ JUNO's target uncertainty is about 0.0016. Unless the masses are quasi-degenerat
 | GMO | quark mass term along $`\lambda_8`$ | three terms $`a`$, $`bY`$, $`c[\dots]`$ (see 1D) | 3 (octet) | one octet mass relation; equal decuplet spacing |
 | Levels, general $`Z_3`$ | three-site ring $`i\hbar\dot\psi = H\psi`$ | $`a + bP + \overline{b}P^2`$ | 3 | eigenvectors only |
 | Levels, cube | same, $`a=0`$, $`b=i`$ | $`\varepsilon\, i\cdot D`$ | 1 | equal spacing ($`\sum E = 0`$ is only the energy origin) |
-| Colour, pure glue | Yang–Mills equation | $`F^aF^a`$ | 1 ($`g`$ or $`\Lambda`$) | $`\alpha_s`$ at other energies; all dimensionless ratios |
+| Colour, pure glue | Yang–Mills equation | $`F^aF^a`$ | 1 ($`\theta_{\mathrm{YM}} = 0`$; $`g`$ or $`\Lambda`$) | $`\alpha_s`$ at other energies; all dimensionless ratios |
 | Colour, with quarks | Yang–Mills plus Dirac | four invariant terms | 8 | hadron spectrum (needs lattice calculation) |
 | Flavour, charged leptons | mass-matrix diagonalisation | preserve $`\langle P\rangle`$ | 3 | left-handed mixing is $`U_\omega`$ |
 | Flavour, TM1 angles | mixing matrix | also preserve $`\langle XT\rangle`$ (in $`S_4`$), assign $`\nu_1`$ | 1 continuous freedom once $`\theta_{13}`$ is given | $`\sin^2\theta_{12}`$ = 0.3184; the $`\theta_{23}`$–$`\delta`$ curve |
-| Flavour, H-TM1min | add a chosen mass term | three terms | 5 | $`\sum m \ge 81`$ meV (under the assumption) |
+| Flavour, H-TM1min | add a chosen mass term | three terms | 5 | $`\sum m`$ about 81 meV or more (under the assumption, numerical search, central inputs) |
 
 ### 5.2　The three places students most often miss
 
@@ -630,7 +644,7 @@ JUNO's target uncertainty is about 0.0016. Unless the masses are quasi-degenerat
 ### 5.3　Keeping derived, assumed and fitted apart
 
 - **Derived (group plus equations)**: the GMO relation; $`Z_3`$ fixes only the eigenvectors; $`i\cdot D`$ is a three-site ring with a phase, eigenvalues $`0`$, $`\pm\sqrt3`$; $`B = i(J - \mathbb 1)`$ comes from the symmetric part of the same $`P`$, and $`D`$, $`B`$ with the four sign-flip conjugations generate su(3); gauge invariance of the Wilson action on a single cube (Lean); the small-spacing expansion on a four-dimensional lattice, $`\beta = 6/g_0^2`$ (by hand and by script); the Yang–Mills equation and the sign of the colour current (in a convention); the colour factors in $`\beta_0`$; the $`\mathbf 3_a`$ contraction equals $`D`$; charged-lepton mixing equals $`U_\omega`$; $`XT`$ invariance gives the TM1 first column; the $`\sin^2\theta_{12}`$ formula and the $`\theta_{23}`$–$`\delta`$ relation.
-- **Assumed**: that these cube objects are physical colour and flavour (the repository's dictionary layer); the choice of residual symmetries $`\langle P\rangle`$ and $`\langle XT\rangle`$ ($`XT`$ is in $`S_4`$, not in $`A_4`$); assigning the odd eigendirection of $`XT`$ to $`\nu_1`$; the flavon directions; the Koide-type $`\sqrt M`$; the H-TM1min mass term; $`\beta_1`$ and the running formulas taken from the standard literature; the loop-integral factors $`11/3`$, $`4/3`$.
+- **Assumed**: that these cube objects are physical colour and flavour (the repository's dictionary layer); the choice of residual symmetries $`\langle P\rangle`$ and $`\langle XT\rangle`$ ($`XT`$ is in $`S_4`$, not in $`A_4`$); assigning the odd eigendirection of $`XT`$ to $`\nu_1`$; the flavon directions; $`\theta_{\mathrm{YM}} = 0`$ for pure glue; the Koide-type $`\sqrt M`$; the H-TM1min mass term; $`\beta_1`$ and the running formulas taken from the standard literature; the loop-integral factors $`11/3`$, $`4/3`$.
 - **Fitted and input**: $`\alpha_s(M_Z)`$ (in a specified scheme), quark and lepton masses, $`\Delta m^2`$, $`\theta_{13}`$, $`\theta_{23}`$, the Koide phase $`\delta`$.
 
 ### 5.4　What can be pursued next
