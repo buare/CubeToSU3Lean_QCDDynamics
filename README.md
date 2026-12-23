@@ -21,6 +21,7 @@ and a lattice gauge structure.
 **Aligning group theory with real physics / 群論與真實物理的對接 / 對齊**: a companion to the proof outline. It derives the Schrödinger equation, the Yang–Mills equation and the flavour mass matrix from mechanics, then shows how group theory reduces each to a few coefficients, and marks which steps are derived, assumed, fitted or input. The physical correspondence is a stated assumption, not a theorem.
 - [English](CubeToSU3Lean_QCDDynamics/docs/PHYSICS_ALIGNMENT.en.md)
 - [繁體中文](CubeToSU3Lean_QCDDynamics/docs/PHYSICS_ALIGNMENT.zh-TW.md)
+- Word versions / Word 版: [English](CubeToSU3Lean_QCDDynamics/docs/PHYSICS_ALIGNMENT.en.docx) · [繁體中文](CubeToSU3Lean_QCDDynamics/docs/PHYSICS_ALIGNMENT.zh-TW.docx)
 
 ---
 
