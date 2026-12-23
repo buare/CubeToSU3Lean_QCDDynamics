@@ -273,6 +273,23 @@ No line should mention `sorryAx`.
 #print axioms CubeToSU3.CubeInD.H_mulVec_fourier_conj
 #print axioms CubeToSU3.CubeInD.H_spectrum
 
+-- HermitianCommutant (added): Hermitian and commuting with P  ⇔  a·1 + b·P + b̄·P², (a, b) ∈ ℝ × ℂ unique; i·D is a = 0, b = i
+#print axioms CubeToSU3.CubeInD.toMatC_P
+#print axioms CubeToSU3.CubeInD.Pc_sq
+#print axioms CubeToSU3.CubeInD.Dc_eq_Pc_sub_sq
+#print axioms CubeToSU3.CubeInD.circC_eq_poly
+#print axioms CubeToSU3.CubeInD.circC_eq_circulant
+#print axioms CubeToSU3.CubeInD.circC_commute
+#print axioms CubeToSU3.CubeInD.commute_Pc_iff
+#print axioms CubeToSU3.CubeInD.circC_isHermitian_iff
+#print axioms CubeToSU3.CubeInD.hermCirc_eq_circC
+#print axioms CubeToSU3.CubeInD.hermitian_commute_Pc_iff
+#print axioms CubeToSU3.CubeInD.hermCirc_injective
+#print axioms CubeToSU3.CubeInD.hermitian_commute_Pc_iff_existsUnique
+#print axioms CubeToSU3.CubeInD.H_eq_hermCirc
+#print axioms CubeToSU3.CubeInD.circC_mulVec_cube_root
+#print axioms CubeToSU3.CubeInD.hermCirc_mulVec_cube_root
+
 -- CubeQubits (added): the cube's adjacency matrix is X₁ + X₂ + X₃ on three qubits; Lean core only
 #print axioms CubeToSU3.Qubits.A_eq_three_qubit_X
 #print axioms CubeToSU3.Qubits.A_eq_one_iff_flip
