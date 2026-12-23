@@ -18,6 +18,10 @@ and a lattice gauge structure.
 - [English](docs/PROOF_OUTLINE.en.md)
 - [繁體中文](docs/PROOF_OUTLINE.zh-TW.md)
 
+**Aligning group theory with real physics / 群論與真實物理的對接 / 對齊**: a companion to the proof outline. It derives the Schrödinger equation, the Yang–Mills equation and the flavour mass matrix from mechanics, then shows how group theory reduces each to a few coefficients, and marks which steps are derived, assumed, fitted or input. The physical correspondence is a stated assumption, not a theorem.
+- [English](docs/PHYSICS_ALIGNMENT.en.md)
+- [繁體中文](docs/PHYSICS_ALIGNMENT.zh-TW.md)
+
 ---
 
 ## The bridge: vertices are fermion states
