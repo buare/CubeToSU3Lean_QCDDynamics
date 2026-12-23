@@ -18,7 +18,7 @@ This handout takes the two apart and then joins them.
 
 $$\mathcal{L} = c_1 I_1 + c_2 I_2 + \cdots + c_n I_n$$
 
-Group theory decides which $I_1,\dots,I_n$ occur and how many there are; the physics line explains what each $c_k$ means (a mass, a hopping strength, a coupling constant); experiment fixes the values of the $c_k$. The relations left over once the coefficients are fixed are the predictions.
+Group theory decides which $I_1,\dots,I_n$ occur and how many there are; the physics line explains what each $c_k$ means (a mass, a hopping strength, a coupling constant); experiment fixes the values of the $c_k$. Once the coefficients are fixed, the constraints the model still places on observables are the predictions that can be tested.
 
 People sometimes say group theory is a kind of Western mathematical and physical mysticism, and there is something to that: the group-theory line by itself does not touch forces or units, it only talks about "invariant under transformation". But for exactly that reason it does not produce numbers on its own. It is like a rule book that tells you which moves on the board are legal; the physics line is like the player who decides which moves are actually made, and how far. With only the rule book you never see a game; with only the game you never understand why some moves are never played. The two lines need each other, and this handout shows where they join.
 
@@ -37,7 +37,7 @@ The Lean theorem names below all come from files in this repository; the numbers
 |:--|:--|:--|:--|
 | Energy levels | classical energy plus the de Broglie and Planck relations gives the Schrödinger equation, then discretised to a three-site ring | Z₃ cyclic symmetry, $[H,P]=0$ | $H = a\,\mathbb{1} + bP + \overline{b} P^2$, 3 real coefficients; the cube's $H=i\cdot D$ leaves 1 |
 | Colour | the Lorentz force leads to minimal coupling and local phase invariance, then to Maxwell and Yang–Mills; quantum corrections give running | SU(3) gauge symmetry, gluons in the adjoint **8** | pure glue leaves 1 coupling $g$; the group factors in $\beta_0$ are pure numbers |
-| Flavour | the mass term becomes a mass matrix; diagonalising it gives the mixing matrix and neutrino oscillation; the coefficients obey running ODEs | A₄, S₄ and the residual symmetries ⟨P⟩, ⟨XT⟩ | mixing angles have 0 free coefficients ($\theta_{13}$ as input); masses need a chosen mass term |
+| Flavour | the mass term becomes a mass matrix; diagonalising it gives the mixing matrix and neutrino oscillation; the coefficients obey running ODEs | A₄, S₄ and the residual symmetries ⟨P⟩, ⟨XT⟩ | given $\theta_{13}$, the mixing angles keep 1 continuous freedom ($\theta_{23}$ and $\delta$ along a curve); masses need a chosen mass term |
 
 ## Chapter 1　Tools common to both lines
 
@@ -207,9 +207,11 @@ $$E_0 = 2\cos\frac{\pi}{2} = 0,\qquad E_1 = 2\cos\frac{7\pi}{6} = -\sqrt3,\qquad
 
 the same as Lean proves. The zero-energy eigenvector $(1,1,1)$ is the Qian–Kun (乾–坤) axis, which D sends to zero. $b$ is purely imaginary, meaning time reversal is broken, so there is no degeneracy and the levels split to $\pm\sqrt3$.
 
-The cube reduces the 3 coefficients to a single overall scale $\varepsilon$ ($H = \varepsilon\, i\cdot D$), which gives two dimensionless predictions [Derived]:
+Taking $b$ purely imaginary and $a = 0$ is the construction that picks out the cube's $D$, not a requirement of Z₃; Z₃ itself still allows a general complex $b$. This construction reduces the 3 coefficients to a single overall scale $\varepsilon$ ($H = \varepsilon\, i\cdot D$), with the result [Derived]:
 
 $$E_0 + E_1 + E_2 = 0,\qquad \frac{E_2 - E_0}{E_0 - E_1} = 1\quad\text{(equal spacing)}$$
+
+The two carry different weight. Equal spacing comes from $\arg b = \pi/2$ and is a constraint that can be tested. The zero sum only reflects $a = 0$: $D$ is traceless and the energy origin sits at the mean of the three levels; experiments measure only energy differences, so it is not a prediction.
 
 $\varepsilon$ itself needs one experimental input. Time evolution is $\psi(t) = e^{\varepsilon D t/\hbar}\,\psi(0)$, a rotation about the Qian–Kun axis with angular velocity $\sqrt3\,\varepsilon/\hbar$.
 
@@ -222,9 +224,15 @@ $\varepsilon$ itself needs one experimental input. Time evolution is $\psi(t) = 
 | 1 | −2.047, 0.096, 1.950 | 0.865 |
 | 2 | −2.843, 0.453, 2.390 | 0.588 |
 
-Two coefficients ($\varepsilon$, $\kappa$) for three levels leave one relation, $\sum E = 0$, because $\lambda_8$ and $D$ are both traceless. The equal-spacing prediction is broken; the sum rule survives. This is exactly the GMO procedure: how many relations remain after adding a breaking term is how many fewer coefficients there are than observables.
+Two coefficients ($\varepsilon$, $\kappa$) for two measurable energy differences leave no testable relation. $\sum E = 0$ still holds, but only because $\lambda_8$ and $D$ are both traceless, which is a choice of energy origin. The equal-spacing constraint is broken. This is exactly the GMO procedure: after adding a breaking term, check whether the independent coefficients can absorb every measurable quantity; what they cannot absorb is a testable relation.
 
 **Current limits of this line.** $0$, $\pm\sqrt3$ are symmetric and equally spaced, unlike real quark or lepton masses (masses are positive and differ by several orders of magnitude). Reading the same circulant matrix as $\sqrt{M}$ is the Koide-type reading from the literature [Assumption K], but the cube's phase $\pi/2$ gives $m_1/m_3 = 0.010$, while the measured $m_e/m_\tau = 0.00029$: they do not match. A fitted phase $\delta = 0.2223$ [Fitted] is needed to match, and that $\delta$ is not given by the group.
+
+**From the three-site ring to su(3): the second seed $B$.** Expanding $b = x + iy$, the general Z₃ Hamiltonian becomes
+
+$$H = a\,\mathbb 1 + x\,(P + P^\dagger) + y\; i(P - P^\dagger) = (a - x)\,\mathbb 1 + x\,J + y\,(i D)$$
+
+where $J$ is the all-ones matrix, $P + P^\dagger = J - \mathbb 1$ and $P - P^\dagger = D$. Apart from the identity there are only two traceless directions: $y$ multiplies $iD$, the cube Hamiltonian above; $x$ multiplies $J - \mathbb 1$. Multiplying each of these Hermitian directions by $i$ to make them anti-Hermitian gives $i\cdot iD = -D$ and $i(J - \mathbb 1) = B$. The repository's `CubeGeneratesSu3.lean` uses exactly $D$ and $B = i(D^2 + 2\cdot\mathbb 1) = i(J - \mathbb 1)$ as its two seeds (`Bc_eq_I_smul`). $D$ and $B$ commute (`Dc_mul_Bc_comm`), so on their own they span only two dimensions; conjugating them by the cube's four diagonal sign matrices $\mathrm{diag}(1,1,1)$, $\mathrm{diag}(1,-1,-1)$, $\mathrm{diag}(-1,1,-1)$, $\mathrm{diag}(-1,-1,1)$, taking real linear combinations and adding two commutators gives all of su(3) (`cubeLieClosure_eq_su3`) [Derived]. So the su(3) used in Chapter 3 grows out of two matrices already met in this chapter: $D$ comes from the antisymmetric part of $P$, $B$ from its symmetric part.
 
 ## Chapter 3　The Yang–Mills equation (colour)
 
@@ -317,17 +325,17 @@ $$\beta_0 = \frac{11}{3}\,C_A - \frac43\,T_F\, n_f$$
 
 $11/3$ and $4/3$ come from loop integrals; $C_A$ and $T_F$ come from the group. Only substituting $C_A = 3$, $T_F = 1/2$ gives $11 - \tfrac23 n_f$. The repository's `CG/ColourFactors` proves $C_F$, $C_A$, $T_F$ and $3\beta_0 = 33 - 2n_f$ [Derived; the colour factors are in Lean, 11/3 and 4/3 are inputs]. With a different group the loop integrals are the same, $C_A$ differs, and so does the running. This is a cleanly divided example.
 
-**The cube gives QCD on a lattice.** Replace spacetime by a lattice, put an SU(3) matrix $U$ on each edge, and multiply the four edges of each plaquette (face) to get $U_P$. The lattice action is
+**The cube gives a finite lattice example of the Wilson gauge action.** Replace spacetime by a lattice, put an SU(3) matrix $U$ on each edge, and multiply the four edges of each plaquette (face) to get $U_P$. The lattice action is
 
-$$S = \frac{2}{g^2}\sum_{\text{faces}}\left(3 - \mathrm{Re}\,\mathrm{tr}\,U_P\right) = \beta\sum_{\text{faces}}\left(1 - \tfrac13\,\mathrm{Re}\,\mathrm{tr}\,U_P\right),\qquad \beta = \frac{6}{g^2}$$
+$$S = \frac{2}{g_0^2}\sum_{\text{faces}}\left(3 - \mathrm{Re}\,\mathrm{tr}\,U_P\right) = \beta\sum_{\text{faces}}\left(1 - \tfrac13\,\mathrm{Re}\,\mathrm{tr}\,U_P\right),\qquad \beta = \frac{6}{g_0^2}$$
 
-The repository's `cubeLieClosure_eq_su3` proves that the cube's conjugates generate su(3), and `wilsonAction_gaugeAct` proves gauge invariance of this action [Derived]. This is the lattice version of the first row of the table in 3B, "$F^2$ is an invariant term".
+$g_0$ is the bare lattice coupling. On a single cube the repository proves three things [Derived]: the cube's conjugates generate su(3) (`cubeLieClosure_eq_su3`); each face term $3 - \mathrm{Re}\,\mathrm{tr}\,U_P$ and the whole action are gauge invariant (`plaqEnergy_gaugeAct`, `wilsonAction_gaugeAct`); and when reversed edges carry the inverse (`ReverseInv`), the sum of the 24 corner terms is 4 times the sum over the 6 faces counted once (`wilsonAction_eq_four_mul_faces`). This is a finite example on one cube, showing what the first row of the table in 3B, "$F^2$ is an invariant term", looks like on a lattice. Lattice QCD proper uses the same standard Wilson action on a four-dimensional lattice; that step is not in Lean.
 
 Small-spacing expansion [Derived]: let $U_P = e^{\epsilon X}$ with $X$ anti-Hermitian and traceless; then
 
 $$3 - \mathrm{Re}\,\mathrm{tr}\,U_P = -\frac{\epsilon^2}{2}\,\mathrm{tr}\,X^2 + O(\epsilon^4)$$
 
-The script checks this with random $X$: at $\epsilon = 0.01$ the ratio of the two sides is 0.99988. Substituting $X = a^2 g F$, the continuum limit of the action is $\tfrac14\int F^a_{\mu\nu}F^a_{\mu\nu}$, the Yang–Mills action of Step 6 in 3A. The expression the physics line reached from the Lorentz force and the expression the group-theory line built from the cube become one here, with the single free coefficient $\beta = 6/g^2$.
+The script checks this with random $X$: at $\epsilon = 0.01$ the ratio of the two sides is 0.99988. On a four-dimensional lattice, for a smooth gauge field, the plaquette at lowest order is $U_P = \exp(\pm i a^2 g_0 F_{\mu\nu})$, where $F_{\mu\nu} = F^a_{\mu\nu}T^a$ is the Hermitian field strength of 3A and the sign depends on the loop orientation; that is, $\epsilon X = \pm i a^2 g_0 F_{\mu\nu}$. Substituting back, the continuum limit of the action (Euclidean spacetime) is $\tfrac14\int F^a_{\mu\nu}F^a_{\mu\nu}$, the pure-gauge Yang–Mills term of Step 6 in 3A. The expression the physics line reached from the Lorentz force and the expression the group-theory line built from the cube meet here, with the single free coefficient $\beta = 6/g_0^2$. The $\alpha_s$ substituted into the running equation below is the value in a specified renormalisation scheme (usually $\overline{\mathrm{MS}}$), and converting between it and $g_0$ requires a matching.
 
 **A first concrete number.** Given $\alpha_s(M_Z) = 0.1180$ [Input], solve the running ODE (switching $n_f$ at $m_b = 4.18$ GeV; the two-loop coefficient $\beta_1 = 102 - \tfrac{38}{3}n_f$ is an external input):
 
@@ -410,10 +418,12 @@ $$\mathbf 3_s:\ (a_2b_3 + a_3b_2,\ a_3b_1 + a_1b_3,\ a_1b_2 + a_2b_1),\qquad \ma
 
 A mass term must be a singlet, so this table is the "list of allowed mass terms".
 
-**Residual symmetries.** Introduce a flavon field $\varphi$; when it takes a direction, A₄ is broken to the subgroup preserving that direction:
+**Residual symmetries.** Introduce a flavon field $\varphi$; when it takes a direction, the symmetry is broken to the subgroup preserving that direction:
 
-- Charged leptons: $\langle\varphi\rangle \propto (1,1,1)$, the direction of 乾 (Qian), preserving Z₃ = $\langle P\rangle$.
-- Neutrinos: preserving Z₂ = $\langle XT\rangle$.
+- Charged leptons: $\langle\varphi\rangle \propto (1,1,1)$, the direction of 乾 (Qian); A₄ is broken to Z₃ = $\langle P\rangle$.
+- Neutrinos: the mass term is additionally assumed to preserve Z₂ = $\langle XT\rangle$ [Assumption].
+
+$\langle XT\rangle$ is not in A₄. Every matrix of A₄ = $\langle P, X\rangle$ has determinant $+1$; $T$ swaps the last two coordinates and has determinant $-1$, so $\det(XT) = -1$. $XT$ belongs to the larger cube group $S_4 = \langle P, X, T\rangle$. So the neutrino step is not "the subgroup left after A₄ breaks" but an extra symmetry requirement imposed on the neutrino mass term.
 
 **Two things the group-theory line can say.** First, an $M_lM_l^\dagger$ preserving $\langle P\rangle$ commutes with $P$, so its eigenvectors are the three Fourier modes of Chapter 2. Second, a symmetric mass matrix preserving $\langle XT\rangle$ must have the eigenvector $(0,1,1)/\sqrt2$, because that is the only direction with $XT$ eigenvalue $-1$ (Lean: `FlavourA4.XT_invariant_eigen`, `XT_odd_iff`).
 
@@ -433,7 +443,7 @@ $$(\mathbf a\otimes\varphi)_{\mathbf 3_a} = \mathbf a\times\text{Qian} = D\,\mat
 
 (Lean's `D_mulVec_eq_cross_qian`.) So in the language of flavour, D is "the antisymmetric contraction of a triplet with a flavon pointing at Qian". The energy-level line and the flavour line use the same object here.
 
-**TM1: only $\theta_{13}$ as input.** Combining the two residual symmetries, the first column of $U_{\text{PMNS}}$ is [Derived]
+**TM1: only $\theta_{13}$ as input.** Combining the two residual symmetries, and assigning the one-dimensional odd eigenspace of $XT$ (eigenvalue $-1$) to $\nu_1$ [Assumption, the TM1 choice], the first column of $U_{\text{PMNS}}$ is [Derived]
 
 $$U_\omega^\dagger\,\frac{(0,1,1)^T}{\sqrt2} = \frac{(2,-1,-1)^T}{\sqrt6}\quad\Longrightarrow\quad \left(|U_{e1}|^2,\ |U_{\mu1}|^2,\ |U_{\tau1}|^2\right) = \left(\tfrac23,\ \tfrac16,\ \tfrac16\right)$$
 
@@ -441,7 +451,7 @@ The script checks this with 200 random $XT$-invariant matrices; Lean's `FlavourA
 
 $$\sin^2\theta_{12} = 1 - \frac{2}{3\cos^2\theta_{13}}$$
 
-(This is relation (R1), Lean: `FlavourA4.tm1_sin_sq_theta12`.)
+This relation (R1) is the Lean theorem `FlavourA4.tm1_sin_sq_theta12`; the numbers in the table below, obtained by substituting the measured $\theta_{13}$, are computations after an external input.
 
 | $\sin^2\theta_{12}$ | corresponding $\sin^2\theta_{13}$ |
 |:--|:--|
@@ -456,7 +466,7 @@ $|U_{\mu1}|^2 = 1/6$ then gives the relation between $\theta_{23}$ and $\delta$ 
 | 0.50 | ±90.0° |
 | 0.55 | ±77.2° |
 
-These two tables agree with P1 and P2 as preregistered in `notes/preregistration/PREREGISTRATION_TM1.md`, and they use no energy scale at all. That is why this prediction can wait for JUNO's verdict.
+These two tables agree with P1 and P2 as preregistered in `notes/preregistration/PREREGISTRATION_TM1.md`, and they use no energy scale at all. That is why this prediction can wait for JUNO's verdict. Note that once $\theta_{13}$ is given, the first relation fixes $\theta_{12}$, while the second only ties $\theta_{23}$ and $\delta$ to a curve along which they can still move; so the mixing angles keep 1 continuous freedom (Majorana phases aside).
 
 **Masses need a chosen mass term.** A general $XT$-invariant symmetric complex matrix has 7 real parameters, against 7 quantities: 3 masses, $\theta_{13}$, $\theta_{23}$ or $\delta$, and two Majorana phases. The masses are not predicted at all. To get predictions one must choose a specific mass term, for example a minimal choice [Assumption H-TM1min]:
 
@@ -482,24 +492,24 @@ JUNO's target uncertainty is about 0.0016. Unless the masses are quasi-degenerat
 |:--|:--|:--|:--|:--|
 | GMO | quark mass term along $\lambda_8$ | three terms $a$, $bY$, $c[\dots]$ (see 1D) | 3 (octet) | one octet mass relation; equal decuplet spacing |
 | Levels, general Z₃ | three-site ring $i\hbar\dot\psi = H\psi$ | $a + bP + \overline{b}P^2$ | 3 | eigenvectors only |
-| Levels, cube | same, $a=0$, $b=i$ | $\varepsilon\, i\cdot D$ | 1 | $\sum E = 0$, equal spacing |
+| Levels, cube | same, $a=0$, $b=i$ | $\varepsilon\, i\cdot D$ | 1 | equal spacing ($\sum E = 0$ is only the energy origin) |
 | Colour, pure glue | Yang–Mills equation | $F^aF^a$ | 1 ($g$ or $\Lambda$) | $\alpha_s$ at other energies; all dimensionless ratios |
 | Colour, with quarks | Yang–Mills plus Dirac | four invariant terms | 8 | hadron spectrum (needs lattice calculation) |
 | Flavour, charged leptons | mass-matrix diagonalisation | preserve $\langle P\rangle$ | 3 | left-handed mixing is $U_\omega$ |
-| Flavour, TM1 angles | mixing matrix | also preserve $\langle XT\rangle$ | 0 ($\theta_{13}$ as input) | $\sin^2\theta_{12}$ = 0.3184; the $\theta_{23}$–$\delta$ curve |
+| Flavour, TM1 angles | mixing matrix | also preserve $\langle XT\rangle$ (in S₄), assign $\nu_1$ | 1 continuous freedom once $\theta_{13}$ is given | $\sin^2\theta_{12}$ = 0.3184; the $\theta_{23}$–$\delta$ curve |
 | Flavour, H-TM1min | add a chosen mass term | three terms | 5 | $\sum m \ge 81$ meV (under the assumption) |
 
 ### 5.2　The three places students most often miss
 
 1. **Thinking group theory gives numbers.** Group theory gives only shapes and ratios. A dimensionful number needs at least one experimental input as a scale. Where it can give pure numbers is for quantities that are dimensionless to begin with: ratios, mixing angles, degeneracies.
 2. **Thinking physical derivations have nothing to do with symmetry.** Every term of the equations the physics line derives has in fact passed a symmetry check. Minimal coupling $\mathbf p \to \mathbf p - q\mathbf A$ is forced by the Lorentz force, and it is also exactly what local phase invariance requires. Here the two lines are two ways of saying the same thing.
-3. **Not counting coefficients.** For any equation, first ask three things: how many independent invariant terms are there under this symmetry? How many coefficients? How many observables? Observables minus coefficients is the number of predictions. If it is zero or negative, the model predicts nothing.
+3. **Not counting coefficients.** First specify the model's degrees of freedom, symmetry and order of approximation, then use group theory to find the allowed terms. Coefficients can be fixed by measurement, by fitting or by theoretical matching. The constraints the model leaves on observables, such as equal spacing or a mixing-angle relation, are what can be tested. Roughly, each observable beyond the number of independent coefficients gives one constraint; but coefficients may not be independent of each other, nor observables, so in the end what counts is which relations actually remain. If none remains, the model predicts nothing.
 
 ### 5.3　Keeping derived, assumed and fitted apart
 
-- **Derived (group plus equations)**: the GMO relation; Z₃ fixes only the eigenvectors; $i\cdot D$ is a three-site ring with a phase, eigenvalues $0$, $\pm\sqrt3$; gauge invariance and small-spacing expansion of the Wilson action, $\beta = 6/g^2$; the Yang–Mills equation and the sign of the colour current (in a convention); the colour factors in $\beta_0$; the $\mathbf 3_a$ contraction equals $D$; charged-lepton mixing equals $U_\omega$; $XT$ invariance gives the TM1 first column; the $\sin^2\theta_{12}$ formula and the $\theta_{23}$–$\delta$ relation.
-- **Assumed**: that these cube objects are physical colour and flavour (the repository's dictionary layer); the choice of residual symmetries $\langle P\rangle$ and $\langle XT\rangle$; the flavon directions; the Koide-type $\sqrt M$; the H-TM1min mass term; $\beta_1$ and the running formulas taken from the standard literature; the loop-integral factors $11/3$, $4/3$.
-- **Fitted and input**: $\alpha_s(M_Z)$, quark and lepton masses, $\Delta m^2$, $\theta_{13}$, $\theta_{23}$, the Koide phase $\delta$.
+- **Derived (group plus equations)**: the GMO relation; Z₃ fixes only the eigenvectors; $i\cdot D$ is a three-site ring with a phase, eigenvalues $0$, $\pm\sqrt3$; $B = i(J - \mathbb 1)$ comes from the symmetric part of the same $P$, and $D$, $B$ with the four sign-flip conjugations generate su(3); gauge invariance of the Wilson action on a single cube (Lean); the small-spacing expansion on a four-dimensional lattice, $\beta = 6/g_0^2$ (by hand and by script); the Yang–Mills equation and the sign of the colour current (in a convention); the colour factors in $\beta_0$; the $\mathbf 3_a$ contraction equals $D$; charged-lepton mixing equals $U_\omega$; $XT$ invariance gives the TM1 first column; the $\sin^2\theta_{12}$ formula and the $\theta_{23}$–$\delta$ relation.
+- **Assumed**: that these cube objects are physical colour and flavour (the repository's dictionary layer); the choice of residual symmetries $\langle P\rangle$ and $\langle XT\rangle$ ($XT$ is in S₄, not in A₄); assigning the odd eigendirection of $XT$ to $\nu_1$; the flavon directions; the Koide-type $\sqrt M$; the H-TM1min mass term; $\beta_1$ and the running formulas taken from the standard literature; the loop-integral factors $11/3$, $4/3$.
+- **Fitted and input**: $\alpha_s(M_Z)$ (in a specified scheme), quark and lepton masses, $\Delta m^2$, $\theta_{13}$, $\theta_{23}$, the Koide phase $\delta$.
 
 ### 5.4　What can be pursued next
 
