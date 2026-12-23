@@ -26,7 +26,7 @@
 - **標準模型、準簡併**：m₁ 超過約 65 meV（Σm 約 213 meV）時，修正大於 JUNO 誤差。這個質量範圍已經和宇宙學上限衝突。
 - **標準模型、反排序**：即使最輕質量是 0，ν₁、ν₂ 本身就近簡併（都約 50 meV），修正是誤差的 0.57 倍（Λ = 2×10¹⁶）或 0.41 倍（Λ = 10¹² GeV），不能忽略但還在誤差內。
 - **MSSM**：tanβ ≥ 5 的反排序、tanβ ≥ 30 的任何情形，都已經大於誤差；很多點的修正大到 0.05 到 0.5，等於說「在 Λ 處成立的 TM1」和目前量到的 sin²θ₁₂ ≈ 0.31 直接矛盾，不只是修正。
-- 方向固定：標準模型讓 sin²θ₁₂ 往下跑（Δ < 0），MSSM 讓它往上跑（Δ > 0）。
+- 方向：主導項讓標準模型的 sin²θ₁₂ 往下跑（Δ < 0），讓 MSSM 的往上跑（Δ > 0）。主導項接近抵消時（α₂₁ 接近 180°），次要項可使總修正小幅反向：相位掃描裡標準模型最多到 +1.1×10⁻⁴（最輕質量 0.1 eV）和 +9.7×10⁻⁴（0.3 eV，誤差的 0.6 倍），MSSM 最多到 −1.6×10⁻⁵（tanβ = 5，反排序）。
 - 相位很重要：α₂₁ 接近 180° 時 m₁ 和 m₂ 的貢獻互相抵消，修正幾乎是 0（掃描範圍的下端，例如 MSSM tanβ = 10、m₁ = 50 meV 時只剩 1×10⁻⁴）。所以上表是上限，不是單一值。
 
 **準簡併（第 7 節）**：標準模型裡用一圈精確解算到最輕質量 0.3 eV，修正嚴格照 |m₁ + m₂e^{iα₂₁}|²/Δm²₂₁ 放大，比例係數從 20 meV 到 0.3 eV 只變 1.4%，所以準簡併不需要超出領頭對數的處理，只是放大倍數大。最壞相位下 m₁ = 0.1、0.2、0.3 eV 時，修正是 JUNO 誤差的 2.3、9.3、21 倍；要讓修正小於誤差，α₂₁ 必須靠近 180°（0.2 eV 時要在 160° 到 235° 之間）。repo 自己的質量模型 H-TM1min 會自己定下相位：在它的質量下限 m₁ ≈ 13 meV 時 α₂₁ ≈ 180°，修正幾乎是 0；m₁ = 50 meV 時已接近最壞情形（誤差的 0.5 到 0.6 倍）。
@@ -130,7 +130,7 @@ MSSM tanβ = 30、50 的較重質量和反排序，腳本找不到一組在 Λ �
 
 Λ = 10¹² 的窗口稍寬（例如 200 meV 時 155° 到 245°），見輸出 B 節。
 
-- 往上的修正很小（最多 +1×10⁻³，在 0.3 eV），來自 α₃₁ 經 θ₁₃、θ₂₃ 進來的次要項；標準模型的修正實際上只往下。
+- 主導項讓修正往下。只有主導項接近抵消（α₂₁ 接近 180°）時，次要項才會讓總修正小幅往上：掃描格點上最多 +1.1×10⁻⁴（0.1 eV）和 +9.7×10⁻⁴（0.3 eV）。這些次要項在 α₂₁ = 180° 兩側不對稱，也隨 α₃₁ 變（例如 0.3 eV、α₂₁ = 190° 時，α₃₁ 從 0 到 300° 給 +5.3×10⁻⁴ 到 +8.4×10⁻⁴）。
 - 窗口不完全對稱於 180°，是因為對 α₃₁ 取了最壞值，加上 5° 的格點。
 
 ### 7.3 repo 的質量模型 H-TM1min **【結果，在 H-TM1min 假設下】**
@@ -180,6 +180,7 @@ Scripts `rg_p1_running.py` and `rg_p1_degenerate.py` integrate the one-loop RGEs
 - Quasi-degenerate scaling: Δ/F, with F = |m₁ + m₂e^{iα₂₁}|²/Δm²₂₁, is −7.0×10⁻⁶ and changes by only 1.4% between 20 meV and 0.3 eV, so in the SM the leading-log formula holds throughout; the degenerate case is a large multiplier, not a breakdown of the approximation.
 - Phases: keeping |Δ| below 0.0016 at m₁ = 0.1 / 0.2 / 0.3 eV requires α₂₁ (at Λ) in 120°–275° / 160°–235° / 170°–225° (normal ordering, Λ = 2×10¹⁶).
 - The repository's mass model H-TM1min fixes the Majorana phases itself. At its lower bound m₁ ≈ 13 meV, α₂₁ ≈ 180° and the shift vanishes; in the SM it stays below one fifth of the uncertainty for m₁ ≲ 30 meV and reaches 0.5–0.6 times it at 50 meV. In the MSSM with tanβ = 10 it exceeds the uncertainty somewhere between m₁ = 15 and 20 meV.
+- Direction: the leading term lowers sin²θ₁₂ in the SM and raises it in the MSSM. When the leading term nearly cancels (α₂₁ near 180°), subleading terms can give a small shift of the opposite sign: in the phase scan up to +1.1×10⁻⁴ (SM, 0.1 eV) and +9.7×10⁻⁴ (SM, 0.3 eV, 0.6 times the uncertainty).
 - MSSM: the shift is upward and much larger (tanβ = 10, normal ordering: above the uncertainty from m₁ ≈ 8 meV); for large tanβ, TM1 at Λ is incompatible with the measured sin²θ₁₂.
 - Uncertainty of the SM degenerate numbers: about ±10%, dominated by the choice of Λ (10¹⁴ to 10¹⁸ GeV: −15% / +11%); y_τ ±2% gives ±4%, sin²θ₂₃ 0.45–0.55 gives ±7.5%; two-loop κ terms are estimated at a few percent and not computed.
 - Limitations: one loop; no right-handed-neutrino thresholds between Λ and M_Z; tree-level MSSM matching at M_S = 1 TeV; no top threshold. Nothing here changes the registered P1. It says when the registered value can be compared directly with low-energy data (SM, Σm below the cosmological bounds) and when running must be included.
