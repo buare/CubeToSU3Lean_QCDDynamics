@@ -610,15 +610,18 @@ That is 5 real parameters ($`a`$ real, $`b`$ and $`c`$ complex), fitted to four 
 
 So at these three values of $`\theta_{23}`$, $`m_1 \ge 13`$ meV and $`\sum m`$ is about 81 meV or more (80.8 meV at 0.50). These are bounds from a numerical search: random starts find no smaller solution, but there is no analytic proof; and only central values were used, so the experimental uncertainties of the inputs would move the bounds, which was not computed here. This is a model added in the notes, not a prediction of the preregistration.
 
-**Does running change 0.3184?** Look at the RG equation in Step 6 of 4A. The $`\alpha_\kappa\,\kappa`$ term is proportional to $`\kappa`$ itself; it changes only the overall size, not the eigenvectors, so it leaves the mixing angles alone. Again, "diagonalisation sees only the shape". Only the $`C(Y_e^\dagger Y_e)`$ term differs between generations; it is dominated by $`y_\tau^2/16\pi^2`$, which is small. A one-loop estimate running from $`2\times10^{16}`$ GeV down to $`M_Z`$:
+**Does running change 0.3184?** Look at the RG equation in Step 6 of 4A. The $`\alpha_\kappa\,\kappa`$ term is proportional to $`\kappa`$ itself; it changes only the overall size, not the eigenvectors, so it leaves the mixing angles alone. Again, "diagonalisation sees only the shape". Only the $`C(Y_e^\dagger Y_e)`$ term differs between generations; it is dominated by $`y_\tau^2/16\pi^2`$, which is small. `notes/rg_p1_running.py` and `notes/rg_p1_degenerate.py` run the gauge couplings, the Yukawa matrices and $`\kappa`$ together (one loop): an exactly TM1 $`\kappa`$ is placed at $`2\times10^{16}`$ GeV and run to $`M_Z`$, the low-energy $`\Delta m^2`$, $`\sin^2\theta_{13} = 0.02191`$ and $`\theta_{23}`$ are fitted to the measured values, and $`\Delta = \sin^2\theta_{12}(M_Z) - 0.3184`$ is read off. Standard Model, normal ordering, worst Majorana phase $`\alpha_{21} = 0`$ [Result, one loop]:
 
-| Mass case | upper bound on $`\Delta\sin^2\theta_{12}`$ |
-|:--|:--|
-| hierarchical, $`m_1 = 0`$ | $`7\times10^{-6}`$ |
-| $`m_1 \approx 16`$ meV | $`1\times10^{-4}`$ |
-| quasi-degenerate, $`m_1 = 50`$ meV | $`1\times10^{-3}`$ |
+| Lightest mass $`m_1`$ | $`\sum m`$ | $`\Delta`$ | times JUNO's uncertainty |
+|:--|:--|:--|:--|
+| 0 | 59 meV | $`-7.5\times10^{-6}`$ | 0.005 |
+| 20 meV | 96 meV | $`-1.6\times10^{-4}`$ | 0.10 |
+| 50 meV | 172 meV | $`-9.5\times10^{-4}`$ | 0.59 |
+| 100 meV | 312 meV | $`-3.8\times10^{-3}`$ | 2.3 |
+| 200 meV | 606 meV | $`-1.5\times10^{-2}`$ | 9.3 |
+| 300 meV | 904 meV | $`-3.3\times10^{-2}`$ | 21 |
 
-JUNO's target uncertainty is about 0.0016. Unless the masses are quasi-degenerate, running does not affect P1; in the quasi-degenerate case the shift is close to sixty percent of the uncertainty and needs a proper calculation.
+JUNO's target uncertainty is about 0.0016. The shift scales exactly with $`|m_1 + m_2 e^{i\alpha_{21}}|^2/\Delta m^2_{21}`$ (the coefficient changes by only 1.4% between 20 meV and 0.3 eV, so the leading-log formula still holds in the quasi-degenerate case; only the multiplier is large), and it equals the uncertainty at $`m_1 \approx 65`$ meV ($`\sum m \approx 213`$ meV). Cosmology gives $`\sum m < 0.12`$ eV (Planck 2018; DESI DR2 with the CMB is tighter in ΛCDM, about 0.064 eV); in that range the normal-ordering shift is at most about one fifth of the uncertainty, so JUNO's result can be compared with 0.3184 directly. Quasi-degenerate masses remain allowed only by the laboratory bound (KATRIN, 0.45 eV); there the shift exceeds the uncertainty unless $`\alpha_{21}`$ is near 180° (between 160° and 235° at $`m_1 = 0.2`$ eV). H-TM1min fixes the phases itself, and near its lower mass bound $`\alpha_{21} \approx 180^\circ`$, so the shift almost vanishes. Inverted ordering gives sixty percent of the uncertainty even at zero lightest mass; in the MSSM the shift is upward and much larger (with $`\tan\beta = 10`$ it exceeds the uncertainty from $`m_1 \approx 8`$ meV). Full tables for inverted ordering, the MSSM, the phase windows, H-TM1min and the error budget (about ±10% in the Standard Model, dominated by the scale at which TM1 holds) are in `notes/RG_P1.md` (in Chinese, with an English summary). Only one loop is computed, and no heavy right-handed neutrinos are included.
 
 ## Chapter 5　Summary
 
@@ -651,4 +654,4 @@ JUNO's target uncertainty is about 0.0016. Unless the masses are quasi-degenerat
 
 1. ~~Put "the Hermitian matrices commuting with $`P`$ are $`a\,\mathbb 1 + bP + \overline{b}P^2`$" into Lean~~: done, see `CubeToSU3/HermitianCommutant.lean`.
 2. ~~Put the $`\mathbf 3\otimes\mathbf 3`$ decomposition and "$`XT`$ invariance gives the first column $`= (2/3,1/6,1/6)`$" into Lean~~: done, see `CubeToSU3/FlavourA4.lean` (the choice of $`\nu_1`$ and $`U_\omega`$ remain inputs).
-3. Write an RG script for the Yukawa matrices and $`\kappa`$, and compute properly the running correction to P1 in the quasi-degenerate case.
+3. ~~Write an RG script for the Yukawa matrices and $`\kappa`$, and compute properly the running correction to P1 in the quasi-degenerate case~~: done, see `notes/RG_P1.md` (one loop; two loops and right-handed-neutrino thresholds not computed).
