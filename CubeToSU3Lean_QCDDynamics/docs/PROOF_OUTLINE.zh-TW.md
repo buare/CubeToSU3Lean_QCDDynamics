@@ -256,6 +256,10 @@ flowchart TB
     CG["CG/*（11 個檔）"]
     DaguaCube
     CubeS4
+    FlyingStar
+    MesonNonet
+    RingNine
+    RootCycle
     Anomalies
     PhysicsInputs
   end
@@ -368,6 +372,10 @@ flowchart TB
 | `DaguaCube` | `pub_matches`、`he_shi`、`yuan_parity`、`shells`、`circ_opposite`、`compl_exactly_512`、`xor_layers`、`zong_not_xor` | 卦運 = N(上卦 XOR 下卦) 與公開分運表 64 卦全符；合十、上下元 = 奇偶；與對角子群互補的子空間恰好 512 個；只有 XOR 乾把 3 與 3̄ 整層互換；綜卦不是 XOR |
 | `CubeS4` | `respects_cuo`、`act_hom`、`act_injective`、`act_onto_S4`、`act_onto_A4`、`iso_summary` | 群作用在四條體對角線上：⟨P, X⟩ 一一對應 12 個偶置換（≅ A₄），⟨P, X, T⟩ 一一對應全部 24 個置換（≅ S₄），不用到群的分類定理 |
 | `FlavourA4` | `tensor_decomposition`、`singletForm_iff`、`tripletMap_iff`、`commutant_PX`、`XT_invariant_eigen`、`tm1_first_column`、`flavour_step_summary` | 立方體 A₄ 的 3 ⊗ 3 分解成 1 ⊕ 1′ ⊕ 1″ ⊕ 3 ⊕ 3；每個 XT 不變的質量矩陣都以 (0, 1, 1) 為本徵向量，U_ω†(0, 1, 1)/√2 的平方模長是 (2/3, 1/6, 1/6)，即 TM1 第一直行（數學對應，不是物理主張） |
+| `FlyingStar` | `nonagon_iff`、`xia_144`、`xia_not_closed`、`xia_generates`、`occ_formula`、`shared_only_two`、`keep_heshi`、`tau_not_move`、`ti_generates` | 飛星的飛法就是 D₉；216 張下卦盤只有 144 種組合，不成群但生成 D₉ × D₉ 的全部 324 個；組合數 = 9σ + 9δ − σδ；和立方體共有的動作只有不動和合十（錯卦）；替卦的換星不是群的動作（只談排列，不涉及吉凶） |
+| `MesonNonet` | `six`、`table_forced`、`heshi_is_anti`、`any_labels`、`center_mismatch` | D 把六個非軸卦送到外圈六個介子權的兩倍，合十對應反粒子；中間三個對不上（權的形式對應，不是物理主張） |
+| `RingNine` | `sum_lift`、`dif_lift`、`complete`、`coincide_sum`、`coincide_dif`、`others_vanish` | 三格環 P + P² 與 D = P − P² 的能階原封不動地在九格環裡，恰好是 m = 0、±3；其餘六個波壓成三組後為 0（數學對應，不是物理主張） |
+| `RootCycle` | `root_step`、`s_mul`、`s_fixed`、`roots_three`、`aut_exact`、`pow_add` | 九格環獨有的三個能階是 E³ − 3E + 1 = 0 的根，E ↦ E² − 2 讓它們輪換一圈；ℤ[E] 上保持加法、乘法和 1 的換法恰好三個，就是三格輪換 |
 | `PhysicsInputs` | `physical_ledger` | 把 8 條物理公理收成一張帳本（下一節） |
 
 ## 附錄 C：公理稽核與主張邊界明細

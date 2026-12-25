@@ -65,6 +65,10 @@ import CubeToSU3.CubeInDSpectrum
 import CubeToSU3.HermitianCommutant
 import CubeToSU3.CubeGeneratesSu3
 import CubeToSU3.FlavourA4
+import CubeToSU3.FlyingStar
+import CubeToSU3.MesonNonet
+import CubeToSU3.RingNine
+import CubeToSU3.RootCycle
 
 /-!
 # CubeToSU3 complete import root

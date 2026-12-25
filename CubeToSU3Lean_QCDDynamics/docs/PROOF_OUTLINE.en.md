@@ -256,6 +256,10 @@ flowchart TB
     CG["CG/* (11 files)"]
     DaguaCube
     CubeS4
+    FlyingStar
+    MesonNonet
+    RingNine
+    RootCycle
     Anomalies
     PhysicsInputs
   end
@@ -368,6 +372,10 @@ Every theorem name below was looked up in the source. Each table follows the lay
 | `DaguaCube` | `pub_matches`, `he_shi`, `yuan_parity`, `shells`, `circ_opposite`, `compl_exactly_512`, `xor_layers`, `zong_not_xor` | The hexagram cycle number = N(upper trigram XOR lower trigram) matches the published 分運 table on all 64 hexagrams; 合十; upper/lower 元 = parity; the subspaces complementary to the diagonal subgroup number exactly 512; only XOR with 乾 swaps the whole layers 3 and 3̄; the 綜 (reversed) hexagram is not an XOR |
 | `CubeS4` | `respects_cuo`, `act_hom`, `act_injective`, `act_onto_S4`, `act_onto_A4`, `iso_summary` | Group action on the four body diagonals: ⟨P, X⟩ corresponds one-to-one with the 12 even permutations (≅ A₄), ⟨P, X, T⟩ with all 24 permutations (≅ S₄), without using any classification theorem for groups |
 | `FlavourA4` | `tensor_decomposition`, `singletForm_iff`, `tripletMap_iff`, `commutant_PX`, `XT_invariant_eigen`, `tm1_first_column`, `flavour_step_summary` | 3 ⊗ 3 of the cube's A₄ splits as 1 ⊕ 1′ ⊕ 1″ ⊕ 3 ⊕ 3; every XT-invariant mass matrix has (0, 1, 1) as an eigenvector, and U_ω†(0, 1, 1)/√2 has squared moduli (2/3, 1/6, 1/6), the TM1 column (mathematics, not a physical claim) |
+| `FlyingStar` | `nonagon_iff`, `xia_144`, `xia_not_closed`, `xia_generates`, `occ_formula`, `shared_only_two`, `keep_heshi`, `tau_not_move`, `ti_generates` | The 飛星 flights are exactly D₉; the 216 下卦 charts give 144 distinct pairs, not a subgroup but generating all 324 elements of D₉ × D₉; pair count = 9σ + 9δ − σδ; the only moves shared with the cube are the identity and 合十 (錯卦); the 替卦 star replacement is not a group move (arrangement only, no claim about 風水) |
+| `MesonNonet` | `six`, `table_forced`, `heshi_is_anti`, `any_labels`, `center_mismatch` | D carries the six off-axis trigrams to twice the weights of the outer six mesons, and 合十 to antiparticle; the three central states do not match (a correspondence of weights, not a physical claim) |
+| `RingNine` | `sum_lift`, `dif_lift`, `complete`, `coincide_sum`, `coincide_dif`, `others_vanish` | The 3-site spectra of P + P² and D = P − P² sit unchanged inside the 9-site ring, exactly at m = 0, ±3; the other six modes vanish when grouped mod 3 (mathematics, not a physical claim) |
+| `RootCycle` | `root_step`, `s_mul`, `s_fixed`, `roots_three`, `aut_exact`, `pow_add` | The three levels found only in the 9-site ring are the roots of E³ − 3E + 1; E ↦ E² − 2 cycles them; ℤ[E] has exactly three unital ring endomorphisms, forming the 3-cycle |
 | `PhysicsInputs` | `physical_ledger` | Gathers the 8 physical axioms into one ledger (next section) |
 
 ## Appendix C: axiom audit and claim-boundary detail
