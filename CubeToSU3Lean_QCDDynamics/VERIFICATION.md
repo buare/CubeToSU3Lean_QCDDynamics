@@ -1,6 +1,6 @@
 # Verification status
 
-## Current status (main, through v1.2.2)
+## Current status (main, 2026-12-25)
 
 The sections below this one are a **historical record** from the September 2026
 assembly. Some of their statements are out of date: in particular,
@@ -10,12 +10,19 @@ unconditional exponential surjectivity is now proved (`expSU3_surjective` in
 
 Current state:
 
-- **Last full rebuild:** commit `c69b802`. The author ran the full `lake build`
-  and `lake env lean CheckAll.lean` locally; the audit output contains no
-  `sorryAx`. Commits after `c69b802` up to `d8ea37f` (v1.2.2) change only
-  documentation, notes and `CITATION.cff`; no `.lean` file, toolchain or
-  manifest changed.
-- **Audit files:** `CheckAll.lean` (245 `#print axioms`), `CubeToSU3/Check.lean`
+- **Last full rebuild:** 2026-12-25, at the commit titled "FlyingStar,
+  MesonNonet, RingNine, RootCycle: 玄空飛星 as D₉ and its parallels" (its
+  message, written before this run, says the full build had not been rerun).
+  The author ran the full `lake build` and `lake env lean CheckAll.lean`
+  locally on Windows; both succeeded. The complete `CheckAll.lean` output is
+  in [`verification/checkall-2026-12-25.log`](verification/checkall-2026-12-25.log):
+  488 reports, one for each `#print axioms` line, no `error:` and no
+  `sorryAx`. `CubeToSU3/Check.lean` and `CheckCG.lean` were not run
+  separately on that date.
+- **What the 488 reports list:** 62 use no axioms, 425 use only `propext`,
+  `Classical.choice` or `Quot.sound`, and `physical_ledger` alone lists the
+  eight `PhysicsInputs` axioms, as intended.
+- **Audit files:** `CheckAll.lean` (488 `#print axioms`), `CubeToSU3/Check.lean`
   (119), `CheckCG.lean` (8).
 - **Axioms:** mathematical theorems depend only on `propext`,
   `Classical.choice` and `Quot.sound`. The 11 declared `axiom`s (8 in

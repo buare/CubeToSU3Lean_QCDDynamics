@@ -31,8 +31,8 @@ Lean 證的是這條路上每一步的數學。「立方體像八正道」「想
 - **對象**：本 repo 的 `main`，commit e433a3c（新增 `CubeGeneratesSu3`：立方體的對稱共軛 D 和 B = i(J − 1)，這些共軛的實李閉包就是整個 su(3)，見「轉四」；`LatticeGauge` 新增謂詞 `ReverseInv`，`WilsonAction` 補上每面算一次的歸一化。之前證明上的里程碑是 94547cf 新增的 `CubeInD`、`CubeInDSpectrum`、`CubeQubits`，以及 037cfbe 新增的 `WeylS4`）。
 - **規模**：`CubeToSU3/` 底下 68 個 .lean 檔（含 `CG/` 子資料夾 11 個與稽核用的 `Check.lean`），根檔 `CubeToSU3.lean` 把 `Check` 以外的全部模組都 import 進來；根目錄的診斷檔 `ProbeExp*.lean` 不在其中。
 - **工具鏈**：Lean v4.16.0、Mathlib v4.16.0。
-- **稽核檔**：`CheckAll.lean` 有 245 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條；94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條；e433a3c 為 `CubeGeneratesSu3` 新增 5 條、為 `LatticeGauge` 和 `WilsonAction` 的歸一化新增 6 條），`CubeToSU3/Check.lean` 另有 119 條，`CheckCG.lean` 8 條。
-- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。之後只改註解和文件的 c69b802 也在本機重跑過整包 `lake build` 和 `CheckAll.lean`，稽核輸出沒有 `sorryAx`。這份綱領依原始碼整理，撰寫時沒有重新建置。
+- **稽核檔**：`CheckAll.lean` 有 488 條 `#print axioms`（037cfbe 為 `WeylS4` 新增 29 條；94547cf 為 `CubeInD` 新增 13 條、`CubeInDSpectrum` 新增 12 條、`CubeQubits` 新增 9 條；e433a3c 為 `CubeGeneratesSu3` 新增 5 條、為 `LatticeGauge` 和 `WilsonAction` 的歸一化新增 6 條；之後 `HermitianCommutant` 新增 15 條、`FlavourA4` 61 條、`FlyingStar` 94 條、`MesonNonet` 15 條、`RingNine` 28 條、`RootCycle` 30 條），`CubeToSU3/Check.lean` 另有 119 條，`CheckCG.lean` 8 條。
+- **建置狀態**：專案的回報是 `lake build` 通過、稽核輸出沒有 `sorryAx`（見 [`VERIFICATION.md`](../VERIFICATION.md)）。e433a3c 推上去之前，作者在本機跑過 `lake build` 和 `CheckAll.lean`，新加的定理只依賴 `propext`、`Classical.choice`、`Quot.sound`。之後只改註解和文件的 c69b802 也在本機重跑過整包 `lake build` 和 `CheckAll.lean`，稽核輸出沒有 `sorryAx`。2026-12-25 加入 `FlyingStar`、`MesonNonet`、`RingNine`、`RootCycle` 後，作者又在本機重跑整包 `lake build` 和 `CheckAll.lean`，488 條全部列出，沒有 `sorryAx`，完整輸出在 [`checkall-2026-12-25.log`](../verification/checkall-2026-12-25.log)。這份綱領依原始碼整理，撰寫時沒有重新建置。
 
 一個讀者最該先知道的事：**原本通往 SU(3) 的主線（從 `Core` 經 `SU3Global` 到 exp 滿射）不 import `Cube.lean`，但立方體藏在 D 的定義裡**。這條主線只用到 D 這個「三個點上的循環」，而這個 D 逐格就是和立方體頂點坤 (−1, −1, −1) 做外積的矩陣（`CubeInD.D_eq_crossMat_kun`），也就是 D v = v × (1, 1, 1)。所以立方體不是這條主線 import 進來的前提，而是寫進 D 本身；`QianKunAxis`、`RootMatch`、`CubeInD` 這幾個檔把這件事明白證出來。新的生成定理 `CubeGeneratesSu3`（「轉四」）則不同：它經 `CubeInDSpectrum` → `CubeInD` → `RootMatch` → `QianKunAxis` 間接 import `Cube.lean`（見附錄 A）。
 
@@ -143,7 +143,7 @@ D 自己只是 su(3) 的一個方向。由 D 造出的 B = i(D² + 2·1) = i(J �
 - **`PhysicsInputs` 的 8 條**：`pi_holonomy`、`flavor_dictionary`、`born_rule`、`p_wave_phase_space`、`chirality`、`color_factor`、`weak_direction`、`discretization`。只有帳本定理 `physical_ledger` 用到它們，而且只是用「且」把它們接起來，型別都是不透明的 `Prop`，推不出任何數學內容。
 - **`AnomalyLedger` 的 3 條**：`family_dictionary`、`chirality_dictionary`、`center_phase_dictionary`，沒有任何定理用到。
 
-`CheckAll.lean` 的 245 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
+`CheckAll.lean` 的 488 條 `#print axioms` 就是這個主張的機器檢查，逐條明細在附錄 C。
 
 ### 主張的邊界
 
